@@ -36,29 +36,58 @@ theorem CanForce.winner_of_nash {i : Role} (hf : CanForce g i)
   obtain ⟨s, hd, ho⟩ := combine_plans i p q
   exact hn i s hd (wins s ho)
 
-/-- Each pure Nash winner occurs in some subgame-perfect profile. -/
+/-- The address of the reached leaf, even when its label is repeated. -/
+def playedPath {t : Tree Role} : Profile t → List Bool
+  | .leaf _ => []
+  | .node _ false p _ => false :: playedPath p
+  | .node _ true _ q => true :: playedPath q
+
+/-- When a Nash profile loses for its root owner, neither continuation
+can force that owner to win. Otherwise any off-path SPE suffices. -/
+private theorem off_path {left right : Tree Role} {r : Role}
+    (p : Profile (.node r left right)) (hn : IsNash p)
+    (t : Tree Role) (child : t = left ∨ t = right) :
+    ∃ q : Profile t, IsSubgamePerfect q ∧ (winner q = r → winner p = r) := by
+  classical
+  by_cases h : possibleWinners t = {r}
+  · have force := (canForce_iff_value_singleton t r).mpr (Subtype.ext h)
+    have root : CanForce (.node r left right) r := by
+      rw [canForce_node, ite_eq_left rfl]
+      rcases child with rfl | rfl
+      · exact Or.inl force
+      · exact Or.inr force
+    obtain ⟨q,hq⟩ := exists_spe t
+    exact ⟨q,hq,fun _ => root.winner_of_nash hn⟩
+  · obtain ⟨q,hq,lose⟩ := exists_spe_losing t r h
+    exact ⟨q,hq,fun win => (lose win).elim⟩
+
+/-- Off-path repair preserves the entire play of any pure Nash equilibrium. -/
+theorem IsNash.repair {p : Profile g} (hn : IsNash p) :
+    ∃ q : Profile g, IsSubgamePerfect q ∧
+      playedPath q = playedPath p ∧ winner q = winner p := by
+  induction p with
+  | leaf w => exact ⟨.leaf w, spe_leaf w, rfl, rfl⟩
+  | @node left right r a p q ihp ihq =>
+    cases a with
+    | false =>
+      obtain ⟨u,hu,path,win⟩ := ihp (fun i s d w => hn i (.node r false s q)
+        (.node (fun _ => rfl) d (change_refl i q)) w)
+      obtain ⟨v,hv,h⟩ := off_path _ hn right (Or.inr rfl)
+      exact ⟨.node r false u v, (spe_node_iff r false u v).mpr
+        ⟨hu,hv,fun z => z.elim id (fun e => win.trans (h e))⟩,
+        congrArg (List.cons false) path, win⟩
+    | true =>
+      obtain ⟨v,hv,path,win⟩ := ihq (fun i s d w => hn i (.node r true p s)
+        (.node (fun _ => rfl) (change_refl i p) d) w)
+      obtain ⟨u,hu,h⟩ := off_path _ hn left (Or.inl rfl)
+      exact ⟨.node r true u v, (spe_node_iff r true u v).mpr
+        ⟨hu,hv,fun z => z.elim (fun e => win.trans (h e)) id⟩,
+        congrArg (List.cons true) path, win⟩
+
 theorem IsNash.winner_mem_possibleWinners {p : Profile g} (hn : IsNash p) :
     winner p ∈ possibleWinners g := by
-  classical
-  induction p with
-  | leaf w => exact ⟨.leaf w, spe_leaf w, rfl⟩
-  | @node left right r a p q ihp ihq =>
-    rw [possibleWinners_node]
-    split_ifs with h
-    · have hf : CanForce (.node r left right) r := by
-        rw [canForce_node, ite_eq_left rfl]
-        exact h.imp (fun eq => (canForce_iff_value_singleton _ r).mpr (Subtype.ext eq))
-          (fun eq => (canForce_iff_value_singleton _ r).mpr (Subtype.ext eq))
-      exact hf.winner_of_nash hn
-    · cases a with
-      | false =>
-        apply Or.inl
-        exact ihp (fun i s d win => hn i (.node r false s q)
-          (.node (fun _ => rfl) d (change_refl i q)) win)
-      | true =>
-        apply Or.inr
-        exact ihq (fun i s d win => hn i (.node r true p s)
-          (.node (fun _ => rfl) (change_refl i p) d) win)
+  obtain ⟨q,hq,_,win⟩ := hn.repair
+  exact ⟨q,hq,win⟩
 
 /-- Pure Nash and subgame-perfect equilibria yield exactly the same set of
 winners on every finite binary public tree with one winner at each leaf. -/

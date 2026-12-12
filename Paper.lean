@@ -43,6 +43,12 @@ theorem public_nash_winners (G : Strategic.Tree Role) :
       Strategic.possibleWinners G :=
   Strategic.nashWinners_eq_possibleWinners G
 
+theorem public_nash_path {g : Strategic.Tree Role} (p : Strategic.Profile g)
+    (hn : Strategic.IsNash p) :
+    ∃ q : Strategic.Profile g, Strategic.IsSubgamePerfect q ∧
+      Strategic.playedPath q = Strategic.playedPath p ∧ Strategic.winner q = Strategic.winner p :=
+  hn.repair
+
 theorem public_realizability [Finite Role] (three : Fin 3 ↪ Role) (A : WinnerSet Role) :
     ∃ G : Strategic.Tree Role, Strategic.value G = A :=
   Results.Games.public_realizability three A
