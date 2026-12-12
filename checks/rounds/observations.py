@@ -74,7 +74,7 @@ def combine(F,G,r):
         return frozenset([r])
     return F | G | {a|b for a in F for b in G if bool(a&r)==bool(b&r)}
 
-def closure(k):
+def closure(k, edges_only=False):
     atoms=[1<<i for i in range(k)]
     work=[frozenset([a]) for a in atoms]
     seen=set(work)
@@ -82,10 +82,28 @@ def closure(k):
         for g in work[:i+1]:
             for r in atoms:
                 h=combine(f,g,r)
+                if edges_only and any(x.bit_count()>2 for x in h):
+                    continue
                 if h not in seen:
                     work.append(h)
                     seen.add(h)
     return seen
+
+def graph_families(k):
+    """Enumerate labeled stars and two centers with optional center edge."""
+    atoms={1<<i for i in range(k)}
+    for size in range(1,k+1):
+        for subset in combinations(atoms,size):
+            vertices=set(subset)
+            for center in vertices:
+                yield frozenset(vertices | {center|x for x in vertices})
+            for a,b in combinations(vertices,2):
+                if size<3:
+                    continue
+                arms={c|x for c in (a,b) for x in vertices-{a,b}}
+                yield frozenset(vertices|arms)
+                yield frozenset(vertices|arms|{a|b})
+
 
 if __name__=='__main__':
     for n in range(3,7):
@@ -105,3 +123,9 @@ if __name__=='__main__':
             assert frozenset(range(1,2**n)) in values
     path=frozenset([1,2,4,8,3,6,12])
     assert path not in values
+    for n in range(3,7):
+        # Nonabsorbing gates preserve both children. An absorbing gate
+        # can be replaced by a leaf, so filtering by face size is exact.
+        graphs=closure(n,edges_only=True)
+        assert graphs==set(graph_families(n))
+        print(n,'roles, distinct graphs without higher faces:',len(graphs))

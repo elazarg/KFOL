@@ -17,3 +17,7 @@ check-lean:
 
 clean:
 	$(MAKE) -C overleaf clean
+
+.PHONY: papers
+papers:
+	$(MAKE) -C overleaf papers

@@ -12,10 +12,13 @@ Do not cite those category laws as established composition results.
 This is a scoped refutation, not a general impossibility for mixed games.
 
 The paper sources are in overleaf/, the Overleaf project's own git repository;
-it is not tracked here, so commit paper changes there. Keep the layout of one
+it is not tracked here, so commit paper changes there. Always commit and push
+changes in each affected repository. Keep the layout of one
 paper (overleaf/main.tex) with its technical report (overleaf/tr.tex). After a
 change that renumbers anything in either, run make paper and commit the label
-snapshots it updates in the overleaf repository. Do not modify ../GameTheory.
+snapshots it updates in the overleaf repository. The four focused drafts
+share proof sources with the report. Run make papers to check those readers
+as well and refresh affected reading copies. Do not modify ../GameTheory.
 
 # Adding results to the paper
 
