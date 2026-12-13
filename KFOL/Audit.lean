@@ -545,6 +545,7 @@ import all KFOL.Results.Algebra
 import all KFOL.Results.Certificates
 import all KFOL.Results.Complexity
 import all KFOL.Results.Games
+import all KFOL.Rounds.CompactValues
 import all KFOL.Rounds.Consistency
 import all KFOL.Rounds.Correspondence
 import all KFOL.Rounds.DecisionSites
