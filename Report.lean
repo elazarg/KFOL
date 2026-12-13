@@ -4,6 +4,7 @@ public import KFOL.Results.Certificates
 public import KFOL.Results.Algebra
 public import KFOL.Results.Games
 public import KFOL.Rounds.FullAbstraction
+public import KFOL.Rounds.Packing
 public import KFOL.Rounds.Public.Simplex
 public import KFOL.Definitions.PaperGames
 public import KFOL.Query.Compilation
@@ -1109,6 +1110,55 @@ theorem disclosed_full_abstraction (K : 3 ≤ Fintype.card Role) (order : Explic
         (o ∈ possibleWinners ((C.fill G).sequentialValues order) ↔
         o ∈ possibleWinners ((C.fill H).sequentialValues order)) :=
   Rounds.Game.sequentialValues_eq_iff_boolean K order G H o
+
+/-- One question about a prescribed law, including point masses. -/
+theorem disclosed_exact_point (order : ExplicitOrder Role) (K : 3 ≤ Fintype.card Role)
+    (o : Role) (p : PMF Role) (t : Role → ℚ) (law : ∀ a, Rounds.Game.weights p a = (t a : ℝ)) :
+    ∃ E : Rounds.Game Role → Rounds.Game Role, PairGate.Experiment E ∧ ∀ G : Rounds.Game Role,
+      o ∈ possibleWinners ((E G).sequentialValues order) ↔ p ∈ G.sequentialValues order :=
+  PairGate.exact_point order K o p t law
+
+theorem disclosed_list_length (n : ℕ) :
+    Fintype.card (Sym Role n) = (Fintype.card Role + n - 1).choose n :=
+  Precision.list_length Role n
+
+/-- The decoder returns exactly the laws indexed by affirmative answers. -/
+theorem disclosed_reconstruction (order : ExplicitOrder Role) (o : Role)
+    (K : 3 ≤ Fintype.card Role) (n D : ℕ)
+    (hd : n + Fintype.card Role = D + 1)
+    (big : (2 * Fintype.card Role + 1) * Fintype.card Role < n) :
+    ∃ (E : Sym Role n → Rounds.Game Role → Rounds.Game Role) (q : Sym Role n → PMF Role),
+      (∀ s, PairGate.Experiment (E s)) ∧
+      ∀ G : Rounds.Game Role, Precision.Tracks ((Fintype.card Role : ℝ) / D)
+        (G.sequentialValues order) (q '' {s | Precision.yes order o (E s) G}) :=
+  Precision.reconstruct order o K n D hd big
+
+/-- Every subset is realized, separated in distance, and recoverable bit by bit. -/
+theorem disclosed_packing (order : ExplicitOrder Role) (K : 3 ≤ Fintype.card Role) (n : ℕ)
+    {ε : ℝ} (fine : 2 * ε < 1 / (3 * (n : ℝ) + 4)) :
+    ∃ F : Finset (Sym Role n) → Rounds.Game Role, (∀ S, PairGate.small (F S)) ∧
+      (∀ o : Role, ∃ E : Sym Role n → Rounds.Game Role → Rounds.Game Role,
+        (∀ s, PairGate.Experiment (E s)) ∧ ∀ s S, Precision.yes order o (E s) (F S) ↔ s ∈ S) ∧
+      ∀ S T B, Precision.Tracks ε ((F S).sequentialValues order) B →
+        Precision.Tracks ε ((F T).sequentialValues order) B → S = T :=
+  Precision.packing order K n fine
+
+theorem disclosed_query_lower (order : ExplicitOrder Role) (K : 3 ≤ Fintype.card Role) (n : ℕ)
+    {ε : ℝ} (fine : 2 * ε < 1 / (3 * (n : ℝ) + 4)) (b : ℕ)
+    (transcript : Rounds.Game Role → Fin b → Bool) (decode : (Fin b → Bool) → Set (PMF Role))
+    (correct : ∀ G, PairGate.small G →
+      Precision.Tracks ε (G.sequentialValues order) (decode (transcript G))) :
+    (Fintype.card Role + n - 1).choose n ≤ b :=
+  Precision.queries order K n fine b transcript decode correct
+
+theorem disclosed_randomized_lower (order : ExplicitOrder Role) (K : 3 ≤ Fintype.card Role)
+    (n : ℕ) {ε : ℝ} (fine : 2 * ε < 1 / (3 * (n : ℝ) + 4)) (b : ℕ)
+    {Seed : Type v} [Fintype Seed] (μ : PMF Seed)
+    (transcript : Seed → Rounds.Game Role → Fin b → Bool)
+    (decode : Seed → (Fin b → Bool) → Set (PMF Role))
+    (correct : ∀ G, PairGate.small G → 1/2 < Precision.success order μ ε transcript decode G) :
+    (Fintype.card Role + n - 1).choose n ≤ b :=
+  Precision.randomized order K n fine b μ transcript decode correct
 
 end
 

@@ -1,6 +1,7 @@
 module
 
 public import KFOL.Rounds.Coordination
+public import KFOL.Rounds.PointTests
 
 /-! # A packing of actual games against arbitrary binary transcripts -/
 @[expose] public section
@@ -48,6 +49,8 @@ estimate can be accurate on two members of this family. -/
 theorem packing (K : 3 ≤ Fintype.card R) (n : ℕ) {ε : ℝ}
     (fine : 2 * ε < 1 / (3 * (n : ℝ) + 4)) :
     ∃ F : Finset (Sym R n) → Game R, (∀ S, small (F S)) ∧
+      (∀ o : R, ∃ E : Sym R n → Game R → Game R, (∀ s, Experiment (E s)) ∧
+        ∀ s S, yes order o (E s) (F S) ↔ s ∈ S) ∧
       ∀ S T B, Tracks ε ((F S).sequentialValues order) B →
         Tracks ε ((F T).sequentialValues order) B → S = T := by
   obtain ⟨k⟩ := Fintype.card_pos_iff.mp (show 0 < Fintype.card R by omega)
@@ -82,7 +85,23 @@ theorem packing (K : 3 ≤ Fintype.card R) (n : ℕ) {ε : ℝ}
   have caps (s : Sym R n) : Capped i j M (v s) :=
     ⟨(bounds s i (.inl rfl)).2,(bounds s j (.inr rfl)).2⟩
   choose F smallF inc spec using encode order ij ik jk hM v tickets caps
-  refine ⟨F,smallF,?_⟩
+  refine ⟨F,smallF,?_,?_⟩
+  · intro o
+    choose E he hit using fun s => exact_point order K o (v s) (point i j s) (T s).pays
+    refine ⟨E,he,fun s S => (hit s (F S)).trans ⟨?_,inc S s⟩⟩
+    intro mem
+    have high (a : R) (ha : a = i ∨ a = j) : M/2 < weights (v s) a :=
+      (lt_add_of_pos_right _ (one_div_pos.mpr dp)).trans_le (bounds s a ha).1
+    obtain ⟨t,ht,e⟩ := (spec S (v s) mem).2 ⟨high i (.inl rfl),high j (.inr rfl)⟩
+    have st : s = t := by
+      apply Sym.ext
+      apply Multiset.ext.mpr
+      intro a
+      have eq := congrArg (fun p => weights p a) e
+      change weights (v s) a = weights (v t) a at eq
+      rw [law,law,div_left_inj₀ dp.ne',add_left_inj] at eq
+      exact_mod_cast (show (units s a : ℝ) = units t a from eq)
+    exact st.symm ▸ ht
   have sub (S U : Finset (Sym R n)) (B : Set (PMF R))
       (l : Tracks ε ((F S).sequentialValues order) B)
       (r : Tracks ε ((F U).sequentialValues order) B) : S ⊆ U := by
@@ -114,7 +133,7 @@ theorem queries (K : 3 ≤ Fintype.card R) (n : ℕ) {ε : ℝ}
     (transcript : Game R → Fin b → Bool) (decode : (Fin b → Bool) → Set (PMF R))
     (correct : ∀ G, small G → Tracks ε (G.sequentialValues order) (decode (transcript G))) :
     (Fintype.card R + n - 1).choose n ≤ b := by
-  obtain ⟨F,size,unique⟩ := packing order K n fine
+  obtain ⟨F,size,_,unique⟩ := packing order K n fine
   have inj : Function.Injective (fun S => transcript (F S)) := by
     intro S T eq
     change transcript (F S) = transcript (F T) at eq
@@ -144,7 +163,7 @@ theorem randomized (K : 3 ≤ Fintype.card R) (n : ℕ) {ε : ℝ}
     (correct : ∀ G, small G → 1/2 < success order μ ε transcript decode G) :
     (Fintype.card R + n - 1).choose n ≤ b := by
   classical
-  obtain ⟨F,size,unique⟩ := packing order K n fine
+  obtain ⟨F,size,_,unique⟩ := packing order K n fine
   let I := Finset (Sym R n)
   let ok (z : Seed) (S : I) := Tracks ε ((F S).sequentialValues order)
     (decode z (transcript z (F S)))

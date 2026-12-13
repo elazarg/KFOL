@@ -60,7 +60,7 @@ theorem close_threshold (G : Game Role) (order : ExplicitOrder Role)
   exact ⟨a,ha.trans_le (by exact_mod_cast (ht a).1)⟩
 
 omit [DecidableEq Role] in
-private theorem helpers (K : 3 ≤ Fintype.card Role) (k : Role) (p : PMF Role)
+theorem helpers (K : 3 ≤ Fintype.card Role) (k : Role) (p : PMF Role)
     (a : ℝ) (ha : a ≤ weights p k) :
     ∃ i j : Role, i ≠ j ∧ i ≠ k ∧ j ≠ k ∧ weights p i ≤ (1-a)/2 := by
   classical

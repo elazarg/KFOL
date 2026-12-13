@@ -547,6 +547,7 @@ import all KFOL.Results.Complexity
 import all KFOL.Results.Games
 import all KFOL.Rounds.CompactValues
 import all KFOL.Rounds.Consistency
+import all KFOL.Rounds.Coordination
 import all KFOL.Rounds.Correspondence
 import all KFOL.Rounds.DecisionSites
 import all KFOL.Rounds.Disclosure
@@ -568,10 +569,13 @@ import all KFOL.Rounds.Observed.RootLaw
 import all KFOL.Rounds.Observed.StageNecessity
 import all KFOL.Rounds.Observed.Sufficiency
 import all KFOL.Rounds.Observed.Transport
+import all KFOL.Rounds.Packing
 import all KFOL.Rounds.PairConstruction
 import all KFOL.Rounds.PairExperiment
 import all KFOL.Rounds.PairGate
 import all KFOL.Rounds.PairLotteries
+import all KFOL.Rounds.PointTests
+import all KFOL.Rounds.Precision
 import all KFOL.Rounds.PrefixLaw
 import all KFOL.Rounds.PrefixReach
 import all KFOL.Rounds.ProductBeliefs
