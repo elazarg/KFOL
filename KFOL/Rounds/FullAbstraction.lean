@@ -91,22 +91,19 @@ private theorem vanish {p : PMF Role} {o : Role} (h : weights p o = 0) : p o = 0
 
 /-- Convert a share gap at a helper to a positive answer for any observer,
 including one with zero payoff in the component. -/
-private theorem transfer (order : ExplicitOrder Role) (G H : Game Role)
+theorem transfer (order : ExplicitOrder Role)
     (F : Game Role → Game Role) (hf : Experiment F)
     (i j k o : Role) (ij : i ≠ j) (ik : i ≠ k) (jk : j ≠ k)
-    (p v : PMF Role) (hp : p ∈ (F G).sequentialValues order)
-    (hv : (F H).sequentialValues order = {v}) (c : ℚ)
-    (hc : 0 < c) (hc' : c ≤ 1) (low : weights p i ≤ (c : ℝ)/2)
-    (high : weights v i = (c : ℝ)) (off : weights v j = 0) :
+    (v : PMF Role) (u : ℚ) (hu : 0 < u) (ub : u < 1)
+    (high : (u : ℝ) < weights v i) (off : weights v j = 0) :
     ∃ E : Game Role → Game Role, Experiment E ∧
-      o ∈ possibleWinners ((E G).sequentialValues order) ∧
-      o ∉ possibleWinners ((E H).sequentialValues order) := by
-  let u := 3*c/4
+      (∀ G : Game Role, ∀ p ∈ (F G).sequentialValues order, weights p i ≤ (u : ℝ) →
+        o ∈ possibleWinners ((E G).sequentialValues order)) ∧
+      (∀ H : Game Role, (F H).sequentialValues order = {v} →
+        o ∉ possibleWinners ((E H).sequentialValues order)) := by
   let b := (1-u)/2
   let z := if o = i then j else o
   have zi : z ≠ i := by unfold z; split; exact ij.symm; assumption
-  have hu : 0 < u := by unfold u; linarith
-  have ub : u < 1 := by unfold u; linarith
   have hb : 0 < b := by unfold b; linarith
   let f (a : Role) := u * atom i a + b * atom j a + b * atom z a
   have part (a x : Role) : 0 ≤ atom a x := by simp [atom]; split <;> norm_num
@@ -131,18 +128,17 @@ private theorem transfer (order : ExplicitOrder Role) (G H : Game Role)
       rw [show f o = u * atom i o + b * atom j o + b * atom z o from rfl,zo,atom_self,mul_one]
       exact add_pos_of_nonneg_of_pos (add_nonneg (mul_nonneg hu.le (part i o))
         (mul_nonneg hb.le (part j o))) hb)
-  have lo : weights p i ≤ weights U.law i := by
-    rw [ui]; apply low.trans
-    exact_mod_cast (show c/2 ≤ u by unfold u; linarith)
-  have hi : weights U.law i < weights v i := by
-    rw [ui,high]
-    exact_mod_cast (show u < c by unfold u; linarith)
   let E := fun A => publicChoice i (F A) U.game
   have hE : Experiment E := .extend i hf U.size
+  have hit (G : Game Role) (p : PMF Role) (hp : p ∈ (F G).sequentialValues order)
+      (low : weights p i ≤ (u : ℝ)) : U.law ∈ (E G).sequentialValues order :=
+    right order hp (by rw [U.unique]; rfl) (low.trans ui.ge)
+  have fail (H : Game Role) (hv : (F H).sequentialValues order = {v}) :
+      (E H).sequentialValues order = {v} := forced_left order hv U.unique (ui.trans_lt high)
   by_cases oj : o = j
-  · refine ⟨E,hE,⟨U.law,right order hp (by rw [U.unique]; rfl) lo,uo⟩,?_⟩
-    have final : (E H).sequentialValues order = {v} := forced_left order hv U.unique hi
-    rw [final,oj]
+  · refine ⟨E,hE,fun G p hp low => ⟨U.law,hit G p hp low,uo⟩,?_⟩
+    intro H hv
+    rw [fail H hv,oj]
     rintro ⟨_,rfl,h⟩
     exact h (vanish off)
   let w := if o = i then k else i
@@ -159,8 +155,18 @@ private theorem transfer (order : ExplicitOrder Role) (G H : Game Role)
   have lost : W.law o = 0 := by
     apply vanish; rw [W.pays]; simp [pair,atom_ne oj,atom_ne wo.symm]
   refine ⟨fun A => publicChoice j (E A) W.game,.extend j hE W.size,?_⟩
-  exact relay order i j o hp hv U.unique W.unique lo hi
-    (by rw [off,wpay]; exact_mod_cast hb) (wpay.le.trans uj) uo lost
+  constructor
+  · intro G p hp low
+    exact ⟨U.law,keep order (hit G p hp low) (by rw [W.unique]; rfl) (wpay.le.trans uj),uo⟩
+  · intro H hv
+    have final : (publicChoice j (E H) W.game).sequentialValues order = {W.law} := by
+      apply forced_right order W.unique
+      rw [fail H hv]
+      simp only [Set.mem_singleton_iff, forall_eq, off, wpay]
+      exact_mod_cast hb
+    rw [final]
+    rintro ⟨_,rfl,h⟩
+    exact h lost
 
 /-- A missing law supplies an actual experiment. No assumption of a
 given payoff table, realizable exits or closed value set is required. -/
@@ -173,9 +179,15 @@ theorem separate (K : 3 ≤ Fintype.card Role) (order : ExplicitOrder Role)
   obtain ⟨t,k,pos,tot,gap,strict,below,exclude⟩ := close_threshold H order p bad
   obtain ⟨i,j,ij,ik,jk,low⟩ := helpers K k p _ (below k)
   obtain ⟨T,size,high,off⟩ := construct order t pos tot i j k ij ik jk gap
-  exact transfer order G H T.run size i j k o ij ik jk p T.v (T.accept hp below)
-    (T.reject exclude) (1-t k) (by linarith) (by linarith [pos k])
-    (by push_cast; exact low) (by push_cast; exact high) off
+  let u := 3*(1-t k)/4
+  have hu : 0 < u := by unfold u; linarith
+  have ub : u < 1-t k := by unfold u; linarith
+  obtain ⟨E,hE,yes,no⟩ := transfer order T.run size i j k o ij ik jk T.v u hu
+    (by linarith [pos k]) (by rw [high]; exact_mod_cast ub) off
+  refine ⟨E,hE,yes G p (T.accept hp below) (low.trans ?_),no H (T.reject exclude)⟩
+  unfold u
+  push_cast
+  linarith [show (t k : ℝ) < 1 by exact_mod_cast strict]
 
 end KFOL.Rounds.Game.PairGate
 
