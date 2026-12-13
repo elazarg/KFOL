@@ -24,7 +24,7 @@ The PDFs in the table are in `overleaf/reading/`.
 
 | Article | What to look for | Proof status |
 | --- | --- | --- |
-| `observation.pdf` | One observer, a single simultaneous pair on the path to the hole, and sharp bounds on precision queries. Possible victory is ∃ℝ-complete. Comparing games is Π₂ℝ-complete when the role count varies. | Full abstraction and sufficiency of one pair verified in Lean. Necessity, query bounds and complexity have written proofs. |
+| `observation.pdf` | One observer, a single simultaneous pair on the path to the hole, and sharp bounds on precision queries. Possible victory is ∃ℝ-complete. Comparing games is Π₂ℝ-complete when the role count varies. | Lean verifies full abstraction and both directions of the one-pair bound for binary tests. Lottery size, query bounds and complexity have written proofs. |
 | `basis.pdf` | Every small group of generators can satisfy all the rules although the whole algebra violates a grid equation. | Core and full-signature countermodels in Lean. Forgetting symbols gives the intermediate signatures directly. |
 | `recognition.pdf` | How a quantified formula fits inside an explicitly listed operation table. | The core machine-level PSPACE classifications are audited. Extension to constants, permutations and status tables is a written reduction. |
 | `reset.pdf` | A fallback system is encoded by feasible orders. One guarded owner still permits polynomial comparison and has a sharp five-variable basis. | See the report verification appendix for the reset, one-owner and circuit theorems. |
@@ -37,9 +37,10 @@ independent publication or external review.
 ## Full abstraction verified — 13 December 2026
 
 The formal result is in [FullAbstraction.lean](KFOL/Rounds/FullAbstraction.lean),
-at revision `2f179a3`. The [Report audit](Report.lean) states the exact four
+at revision `2f179a3`. The [Report audit](Report.lean) states the five
 claims under `disclosed_compact`, `disclosed_observation_order`,
-`disclosed_pair_experiments` and `disclosed_full_abstraction`.
+`disclosed_pair_experiments`, `disclosed_full_abstraction` and
+`disclosed_public_insufficient`.
 
 1. [Correspondence](KFOL/Rounds/Correspondence.lean) identifies sequential
    equilibrium with the disclosed stage recursion. [Observation](KFOL/Rounds/Observation.lean)
@@ -57,6 +58,12 @@ claims under `disclosed_compact`, `disclosed_observation_order`,
    thresholds with enough slack for the exits, then transfers the answer
    to any fixed observer, including one with zero share. The Lean proof
    chooses the slack by density. The paper uses a grid to bound the cost.
+5. [Boundary](KFOL/Rounds/Public/Boundary.lean) proves that replacing a
+   compact set by a subset containing its boundary preserves possible
+   winners through public binary choices. Even repeated uses work, with
+   arbitrary closed side games. [Simplex](KFOL/Rounds/Public/Simplex.lean)
+   constructs a pair of actual public trees witnessing necessity for every
+   K at least three. Both proofs entered the audit at `dad8c2d`.
 
 ### Try the experiment
 
@@ -77,19 +84,37 @@ of the mixed best-response rectangles using fractions. The default run
 finds a single passing law among 703 grid points. The [other checks](checks/rounds/observations.py)
 cover the alternative three-player exits and public support families.
 
+### How expensive can a lottery be?
+
+Count simultaneous nodes in an explicit tree, with at most two active
+players per round and two actions each. The written proofs in Section 9
+give two very different answers.
+
+* Forcing a particular player's share to be 1 − 1/m requires exactly
+  m − 1 simultaneous nodes, even with extra players. Thus the linear
+  worst-case cost in m for dyadic lotteries is sharp at fixed K.
+* With three players, a tree with n simultaneous nodes can force a
+  probability whose reduced denominator takes exponentially many bits.
+  All three shares can stay bounded away from zero. With two players
+  the bit length grows at most linearly.
+
+The [arithmetic check](checks/rounds/lottery_size.py) tests the local
+cost inequality and computes the first sixteen steps of the construction.
+The proof for all sizes uses a choice among four small exit games to
+control cancellation in the fractions.
+
 ## Next verification targets
 
-1. **Necessity.** In the affine hyperplane of total mass one, prove that
-   boundary containment survives a public decision with arbitrary side
-   continuations. The key case extends a tied segment from a rival through
-   an interior point to the boundary. Combine with actual public trees for
-   the simplex and its boundary, for every K at least three.
-2. **Optimal precision.** The written upper and lower bounds now match at
+1. **Optimal precision.** The written upper and lower bounds now match at
    order ε^−(K−1) for fixed K. First verify the reconstruction algorithm
    and its rounding bound. Then formalize the diagonal coordination game
    that encodes an arbitrary subset of a grid while keeping all additional
    mixed outcomes away from the grid. The lower bound is for deterministic
    adaptive yes-or-no queries.
+2. **Lottery size.** Prove the vertex bound by selecting one equilibrium
+   recursively. Then formalize the denominator growth estimate separately
+   from the mixed-stage calculation. The construction only needs a choice
+   of k between 1 and 4 and elementary bounds on common factors.
 3. **Complexity.** Separate the numerical reduction from the game syntax.
    Prove the exact-payoff selector for the three-active-role test and a
    size bound for the modular lottery compiler. The one-pair result concerns
@@ -99,7 +124,7 @@ cover the alternative three-player exits and public support families.
 
 | Priority | Question | Next discriminating test |
 | --- | --- | --- |
-| 1 | Can dyadic lotteries use sublinear size in their denominator? | Balancing the split around a largest mass gives O(Km) nodes for dyadic denominator m, and O(KN) per experiment on a dyadic grid. Already for a scalar law, seek a shorter construction or a denominator bound for a given tree size. |
+| 1 | How small can the experiment itself be? | The grid construction costs O(KN) nodes per test. The exact lottery lower bound applies to its exits. It leaves open whether a different test can avoid forcing extreme probabilities. Look first at singleton values near a vertex. |
 | 2 | How hard is comparison for exactly three roles? | The exact-payoff selector gives co-∃ℝ hardness for equality and both ∃ℝ and co-∃ℝ hardness for inclusion. The Π₂ℝ lower bound uses separate visible coordinates. Try a bounded-dimensional projection problem or an upper bound exploiting the planar simplex. |
 | 3 | Does Boolean syntax inside the games preserve the complexity bounds? | The separation tests are Boolean. The hardness games use large simultaneous menus. Serialization that discloses an earlier bit changes later incentives. Require a polynomial explicit tree and equality of the relevant outcome sets. |
 | 4 | Which public support families arise? | The closure gives 2, 11 and 89 families for two, three and four players. The graph theorem settles all families without higher faces. Next classify families with triangular faces. The complete four-vertex graph alone is impossible, while the full tetrahedron occurs. |
@@ -143,7 +168,7 @@ alone would leave a gap.
 
 ## Reproducibility
 
-Run `make check`, `lake build KFOL.Audit KFOL.Audit.Algebra` and both
+Run `make check`, `lake build KFOL.Audit KFOL.Audit.Algebra` and all three
 Python scripts in `checks/rounds/` here. With the separate paper checkout
 present, run `make paper papers`. Check the updated cross-reference snapshots
 and the six PDFs. When a question is resolved, replace its entry with the
