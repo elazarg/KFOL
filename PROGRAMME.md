@@ -7,14 +7,17 @@ on page one of `overleaf/reading/observation.pdf`. The pictures agree on every
 possible winner and every mixture of two winners. A player who can put the game
 inside one larger game can tell whether the middle is missing.
 
-For any finite game of private commitments followed by complete disclosure,
+For finite games of private commitments followed by complete disclosure
+with no persistent private state,
 let E be its set of sequential-equilibrium winner distributions. With at least
 three players, G can replace H without losing any positive answer to a fixed
 player's possible-victory question precisely when E(H) is contained in E(G).
 The same player can run all the tests, even if she never wins inside either
 component. Independent randomization, fixed winner rewards and disclosure at
-each boundary are essential to the proof. It does not handle secrets carried
-between rounds, correlated recommendations or arbitrary changes to the rewards.
+each boundary are essential to the proof. Section 12 now treats one private
+bit that survives disclosure. Section 10.1 settles the cost of independent
+errors in the answers. Neither extension allows correlated recommendations
+or changing a component’s rewards.
 
 ## Reading order and status
 
@@ -24,7 +27,7 @@ The PDFs in the table are in `overleaf/reading/`.
 
 | Article | What to look for | Proof status |
 | --- | --- | --- |
-| `observation.pdf` | One observer, a single simultaneous pair on the path to the hole, and sharp bounds on precision queries. Possible victory is ∃ℝ-complete. Comparing games is Π₂ℝ-complete when the role count varies. | Lean verifies full abstraction, the one-pair bound for binary tests, exact rational point tests and the finite reconstruction bounds. Lottery size and comparison complexity have written proofs. |
+| `observation.pdf` | One observer, a single simultaneous pair on the path to the hole, and sharp bounds on precision queries. Possible victory is ∃ℝ-complete. Comparing games is Π₂ℝ-complete when the role count varies. | Lean verifies full abstraction, the one-pair bound for binary tests, exact rational point tests and the finite reconstruction bounds. Lottery size, comparison complexity, noise and private information have written proofs. |
 | `basis.pdf` | Every small group of generators can satisfy all the rules although the whole algebra violates a grid equation. | Core and full-signature countermodels in Lean. Forgetting symbols gives the intermediate signatures directly. |
 | `recognition.pdf` | How a quantified formula fits inside an explicitly listed operation table. | The core machine-level PSPACE classifications are audited. Extension to constants, permutations and status tables is a written reduction. |
 | `reset.pdf` | A fallback system is encoded by feasible orders. One guarded owner still permits polynomial comparison and has a sharp five-variable basis. | See the report verification appendix for the reset, one-owner and circuit theorems. |
@@ -139,6 +142,77 @@ interactive HTML fragment for the m = 1 case in Section 10. The switches
 select the grid points. Empty circles show omitted points and diamonds
 show the additional equilibria from mixing.
 
+## When one bit survives every release
+
+A fixed group knows the same bit. Everyone else sees only public history.
+Menus are public, the tuple is fully disclosed and a terminal winner can
+depend on the bit. The [UniformEquilibrium note on one private bit](https://github.com/elazarg/UniformEquilibrium/blob/19de91ac89d01245c41b415868c1570a9f620372/docs/design/PERSISTENT_PRIVATE_BIT.md)
+settles the two-boundary question for every finite number of rounds.
+Pass the posterior down, testing all successors together. Pass two conditional
+winner laws up. Three states can already break the local belief test.
+For general finite signals one can carry common leading reach probabilities
+with their orders of vanishing.
+
+**What does the observer actually need?** Section 12 of the observation
+article shows that each informed player needs both conditional shares.
+For an uninformed player only the posterior average is needed. Keep all
+these numbers together from a single equilibrium. Two games can have
+different pairs of conditional laws yet agree in every experiment.
+
+For three or more players with both information groups present, fix one
+observer and one full-support prior. In contexts with arbitrary finite
+menus, inclusion of these records at every belief suffices for preserving
+possible victory. It is necessary at every interior belief. In particular
+this gives full abstraction when all endpoint records are limits of
+interior ones. The example at the end of Section 12 shows why the
+restriction matters. A player who knows the bit can profit by deviating
+in a state everyone else considers impossible.
+
+[The mixed open-game note](https://github.com/elazarg/UniformEquilibrium/blob/19de91ac89d01245c41b415868c1570a9f620372/docs/design/MIXED_OPEN_GAMES.md)
+strengthens the source refutation. Two binary decisions and a payoff
+rescaling contradict the other intended laws with fixed-input tests.
+Keeping a joint law of input and continuation gives a symmetric monoidal
+category. For affine coplay and expected-utility tests, input masses and
+input-indexed first moments suffice and binary affine probes recover
+them. The report's open-game appendix distinguishes these ex ante
+incentives from sequential rationality after an unreached history.
+
+## Noisy reconstruction and deferred questions
+
+Write N = ε^−(K−1). At fixed independent flip probability strictly
+between zero and one half, with a fixed positive success target below
+one, the worst-case number of answers is **Θ(N(1 + log(N)/r))**
+for up to r independently played occurrences per answer. This counts
+answers, allowing arbitrary finite surrounding menus.
+
+* The equilibrium storage notes (ES1–4) filter out all extra mixed laws
+  with one public choice. Each one-use question then asks whether a pool
+  meets the selected subset, unless it is constant. A yes with r uses
+  needs at most r points to witness it, giving the adaptive lower bound.
+* Section 10.1 supplies the matching construction. One experiment tests
+  an arbitrary monotone function of a block of threshold answers by
+  enforcing linear constraints on a player's mixed action. Use one copy
+  per bit. Learn the block's number of ones, then ask coded questions
+  on that weight layer. Every question on a single layer extends to a
+  monotone one. Logarithmically many occurrences suffice to restore
+  linear cost in N.
+* ES5–6 count memory under a different observation protocol. A machine
+  sees the filtered game as a symbol before learning a point address.
+  Successive pairs can differ but their membership bits agree. For d
+  points and d+1 states, forbidding false positives caps worst-case
+  detection at 1/d forever. One extra state or allowing fixed two-sided
+  error permits high confidence in order d pairs. Determine the rate
+  at which a permitted false-positive probability can vanish while
+  retaining linear time with d+1 states.
+
+The source notes in the sibling directory
+`../fresh/complexity/equilibrium-storage/` were read at SHA-256 prefixes
+`4fe370546b921ff3` (README.md) and `9a9fb08cbd8da625` (addresses.md).
+Their finite checks are `check_storage.py` and `check_addresses.py`.
+The independent [KFOL checks](checks/rounds/extensions.py) cover all
+four-bit monotone predicates except constants and the private-bit
+exit margins on simplex grids through six players.
+
 ## Next verification targets
 
 1. **Three-player formula.** The audited lower bound needs only an upper
@@ -154,6 +228,11 @@ show the additional equilibria from mixing.
    Prove the exact-payoff selector for the three-active-role test and a
    size bound for the modular lottery compiler. The one-pair result concerns
    experiments. It does not by itself limit the menus of the tested games.
+4. **Noise and private information.** Verify the monotone test first,
+   including the off-path choices at its deviation cells. For the bit
+   extension formalize cancellation of an uninformed player's unused
+   action before taking posterior limits. Then check the partial departure
+   inequality separately from the endpoint consistency lemma.
 
 ## Questions that could change the lead result
 
@@ -163,7 +242,8 @@ show the additional equilibria from mixing.
 | 2 | How hard is comparison for exactly three roles? | The exact-payoff selector gives co-∃ℝ hardness for equality and both ∃ℝ and co-∃ℝ hardness for inclusion. The Π₂ℝ lower bound uses separate visible coordinates. Try a bounded-dimensional projection problem or an upper bound exploiting the planar simplex. |
 | 3 | Does Boolean syntax inside the games preserve the complexity bounds? | The separation tests are Boolean. The hardness games use large simultaneous menus. Serialization that discloses an earlier bit changes later incentives. Require a polynomial explicit tree and equality of the relevant outcome sets. |
 | 4 | Which public support families arise? | The closure gives 2, 11 and 89 families for two, three and four players. The graph theorem settles all families without higher faces. Next classify families with triangular faces. The complete four-vertex graph alone is impossible, while the full tetrahedron occurs. |
-| 5 | How does a noisy answer change reconstruction? | The randomized lower bound already covers independent flips of an existential bit. Repeating each fixed question adds a logarithmic factor for a simultaneous accuracy guarantee. Can adaptive queries remove it? Use the three-player family, whose value sets grow by inclusion. Sampling one equilibrium is a separate observation model. |
+| 5 | What do contexts detect at certainty? | Keep the supported state fixed and vary jointly attainable null-type payoffs. Can one informed player's deviation test all of them together? Start with one informed player, then two. Section 12 rules out simply dropping null shares. |
+| 6 | Can binary menus realize the same noisy tradeoff? | The monotone test uses one column per minimal certificate. Replacing that action with public binary choices can reveal the certificate before the row is committed. |
 
 For the comparison result, use the closed-cube theorem in
 [Schaefer and Štefankovič, v6, Proposition 2.18](https://arxiv.org/pdf/2210.00571v6)
@@ -195,15 +275,15 @@ alone would leave a gap.
   complete plans, preserving the entire leaf law. Formalize the conditioning
   step for reached children, then test whether correlated recommendations
   admit an analogous repair with an explicit obedience condition.
-* **Logic and disclosure.** Test one persistent private bit across two
-  boundaries before attempting a general interface. Record joint conditional
-  laws and consistency requirements. The known counterexamples to the
-  proposed mixed open-game category in README exclude those composition laws
-  as a shortcut.
+* **Logic and disclosure.** For three or more states ask which relative
+  tremble rates a winner observer can detect. The three-state obstruction
+  concerns consistency. A separation result for winner observations
+  also needs a context turning inconsistent beliefs into different
+  possible victories.
 
 ## Reproducibility
 
-Run `make check`, `lake build KFOL.Audit KFOL.Audit.Algebra` and all three
+Run `make check`, `lake build KFOL.Audit KFOL.Audit.Algebra` and all four
 Python scripts in `checks/rounds/` here. With the separate paper checkout
 present, run `make paper papers`. Check the updated cross-reference snapshots
 and the six PDFs. When a question is resolved, replace its entry with the
