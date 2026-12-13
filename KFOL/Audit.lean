@@ -567,6 +567,8 @@ import all KFOL.Rounds.Observed.RootLaw
 import all KFOL.Rounds.Observed.StageNecessity
 import all KFOL.Rounds.Observed.Sufficiency
 import all KFOL.Rounds.Observed.Transport
+import all KFOL.Rounds.PairExperiment
+import all KFOL.Rounds.PairGate
 import all KFOL.Rounds.PrefixLaw
 import all KFOL.Rounds.PrefixReach
 import all KFOL.Rounds.ProductBeliefs
