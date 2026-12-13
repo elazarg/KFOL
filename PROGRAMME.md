@@ -24,7 +24,7 @@ The PDFs in the table are in `overleaf/reading/`.
 
 | Article | What to look for | Proof status |
 | --- | --- | --- |
-| `observation.pdf` | One observer, a single simultaneous pair on the path to the hole, and sharp bounds on precision queries. Possible victory is ∃ℝ-complete. Comparing games is Π₂ℝ-complete when the role count varies. | Lean verifies full abstraction and both directions of the one-pair bound for binary tests. Lottery size, query bounds and complexity have written proofs. |
+| `observation.pdf` | One observer, a single simultaneous pair on the path to the hole, and sharp bounds on precision queries. Possible victory is ∃ℝ-complete. Comparing games is Π₂ℝ-complete when the role count varies. | Lean verifies full abstraction, the one-pair bound for binary tests, exact rational point tests and the finite reconstruction bounds. Lottery size and comparison complexity have written proofs. |
 | `basis.pdf` | Every small group of generators can satisfy all the rules although the whole algebra violates a grid equation. | Core and full-signature countermodels in Lean. Forgetting symbols gives the intermediate signatures directly. |
 | `recognition.pdf` | How a quantified formula fits inside an explicitly listed operation table. | The core machine-level PSPACE classifications are audited. Extension to constants, permutations and status tables is a written reduction. |
 | `reset.pdf` | A fallback system is encoded by feasible orders. One guarded owner still permits polynomial comparison and has a sharp five-variable basis. | See the report verification appendix for the reset, one-owner and circuit theorems. |
@@ -36,11 +36,10 @@ independent publication or external review.
 
 ## Full abstraction verified — 13 December 2026
 
-The formal result is in [FullAbstraction.lean](KFOL/Rounds/FullAbstraction.lean),
-at revision `2f179a3`. The [Report audit](Report.lean) states the five
-claims under `disclosed_compact`, `disclosed_observation_order`,
-`disclosed_pair_experiments`, `disclosed_full_abstraction` and
-`disclosed_public_insufficient`.
+The [Report audit](Report.lean) states the full abstraction results as
+`disclosed_compact`, `disclosed_observation_order`, `disclosed_pair_experiments`,
+`disclosed_full_abstraction` and `disclosed_public_insufficient`. The new
+point test and reconstruction results entered the audit at `7aa86d8`.
 
 1. [Correspondence](KFOL/Rounds/Correspondence.lean) identifies sequential
    equilibrium with the disclosed stage recursion. [Observation](KFOL/Rounds/Observation.lean)
@@ -64,6 +63,11 @@ claims under `disclosed_compact`, `disclosed_observation_order`,
    arbitrary closed side games. [Simplex](KFOL/Rounds/Public/Simplex.lean)
    constructs a pair of actual public trees witnessing necessity for every
    K at least three. Both proofs entered the audit at `dad8c2d`.
+6. [PointTests](KFOL/Rounds/PointTests.lean) proves `disclosed_exact_point`.
+   Pick any rational distribution in advance. A single experiment asks
+   whether that exact distribution is available in some equilibrium.
+   Even a certain win can be tested. The observer need never win inside
+   the component and the other equilibrium laws can be irrational.
 
 ### Try the experiment
 
@@ -103,14 +107,45 @@ cost inequality and computes the first sixteen steps of the construction.
 The proof for all sizes uses a choice among four small exit games to
 control cancellation in the fractions.
 
+### How many answers does reconstruction take?
+
+Write L(n) for the number of ways of dividing n identical units among
+K players, or binomial(n + K − 1, K − 1). Each answer is an existential
+bit about a possible victory. The error is Hausdorff distance between
+sets of equilibrium laws, measured in total variation.
+
+* [Precision](KFOL/Rounds/Precision.lean) gives one fixed list of L(n)
+  experiments for n > K(2K + 1). Reserve one unit at the largest entry
+  of each allocation. This gives one choice of the public offers that
+  works for all laws rounding to that allocation. Return the allocations
+  with a yes, each divided by n. The error is at most K/(n + K − 1).
+  For three players, 496 questions suffice for error 3/32.
+* [Coordination](KFOL/Rounds/Coordination.lean) and
+  [Packing](KFOL/Rounds/Packing.lean) give a family of games realizing
+  all subsets of L(m) points. One question per point recovers the subset.
+  For error below 1/(6m + 8), any binary protocol needs at least L(m)
+  answers, even if adaptive and randomized with success above one half
+  on every game. For this family the bound is exact.
+* For unrestricted games with fixed K the two counts have the same order,
+  ε^−(K−1). Lean checks the finite inequalities with a finite random seed.
+  The written proof averages over arbitrary random choices and derives the
+  asymptotic order. Its three-player example describes every extra mixed
+  law by adding reciprocals of the two deciding players’ probabilities.
+
+The audit names are `disclosed_list_length`, `disclosed_reconstruction`,
+`disclosed_packing`, `disclosed_query_lower` and `disclosed_randomized_lower`.
+The [three-point example](checks/rounds/three-point-game.html) is an
+interactive HTML fragment for the m = 1 case in Section 10. The switches
+select the grid points. Empty circles show omitted points and diamonds
+show the additional equilibria from mixing.
+
 ## Next verification targets
 
-1. **Optimal precision.** The written upper and lower bounds now match at
-   order ε^−(K−1) for fixed K. First verify the reconstruction algorithm
-   and its rounding bound. Then formalize the diagonal coordination game
-   that encodes an arbitrary subset of a grid while keeping all additional
-   mixed outcomes away from the grid. The lower bound is for deterministic
-   adaptive yes-or-no queries.
+1. **Three-player formula.** The audited lower bound needs only an upper
+   bound on each mixed outcome. Verify the stronger formula for all laws
+   by deriving the two indifference equations separately and inducting
+   over the selected points. Check that every nonempty subset occurs,
+   allowing different subsets to give the same law.
 2. **Lottery size.** Prove the vertex bound by selecting one equilibrium
    recursively. Then formalize the denominator growth estimate separately
    from the mixed-stage calculation. The construction only needs a choice
@@ -128,7 +163,7 @@ control cancellation in the fractions.
 | 2 | How hard is comparison for exactly three roles? | The exact-payoff selector gives co-∃ℝ hardness for equality and both ∃ℝ and co-∃ℝ hardness for inclusion. The Π₂ℝ lower bound uses separate visible coordinates. Try a bounded-dimensional projection problem or an upper bound exploiting the planar simplex. |
 | 3 | Does Boolean syntax inside the games preserve the complexity bounds? | The separation tests are Boolean. The hardness games use large simultaneous menus. Serialization that discloses an earlier bit changes later incentives. Require a polynomial explicit tree and equality of the relevant outcome sets. |
 | 4 | Which public support families arise? | The closure gives 2, 11 and 89 families for two, three and four players. The graph theorem settles all families without higher faces. Next classify families with triangular faces. The complete four-vertex graph alone is impossible, while the full tetrahedron occurs. |
-| 5 | How does a noisy answer change reconstruction? | Specify whether noise affects an existential answer or an observed play. A sample from one equilibrium cannot in general reveal other equilibria. Start with independent flips of the existential bit and compare with repeated queries. |
+| 5 | How does a noisy answer change reconstruction? | The randomized lower bound already covers independent flips of an existential bit. Repeating each fixed question adds a logarithmic factor for a simultaneous accuracy guarantee. Can adaptive queries remove it? Use the three-player family, whose value sets grow by inclusion. Sampling one equilibrium is a separate observation model. |
 
 For the comparison result, use the closed-cube theorem in
 [Schaefer and Štefankovič, v6, Proposition 2.18](https://arxiv.org/pdf/2210.00571v6)

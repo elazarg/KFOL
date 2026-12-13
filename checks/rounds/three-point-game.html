@@ -1,0 +1,105 @@
+<div id="kfol-three">
+  <style>
+    #kfol-three {display:grid;gap:calc(var(--font-size-base)*.7)}
+    #kfol-three .simplex {display:block;width:100%;height:auto}
+    #kfol-three .key {display:inline-flex;gap:6px;align-items:center}
+    #kfol-three .key::before {content:"";display:inline-block;width:10px;height:10px;background:var(--viz-series-1);border-radius:50%}
+    #kfol-three .key.extra::before {background:var(--viz-series-2);border-radius:0;transform:rotate(45deg);width:8px;height:8px}
+    #kfol-three .key.base::before {background:var(--muted-foreground);border-radius:0}
+  </style>
+  <h2>Three independent questions</h2>
+  <div class="viz-controls" role="group" aria-label="Included lotteries in sevenths, in player order A, B, C">
+    <button type="button" class="btn tabular-nums" aria-pressed="true">4/7 · 3/7 · 0</button>
+    <button type="button" class="btn tabular-nums" aria-pressed="true">3/7 · 4/7 · 0</button>
+    <button type="button" class="btn tabular-nums" aria-pressed="false">3/7 · 3/7 · 1/7</button>
+  </div>
+  <div class="viz-row text-small">
+    <span class="key">Selected</span><span class="key extra">Mixed</span><span class="key base">Starting leaf</span>
+  </div>
+  <svg class="simplex" role="img" aria-label="Winner distributions in the probability triangle"></svg>
+  <div class="tabular-nums" aria-live="polite"></div>
+  <script>
+  (() => {
+    const root = document.getElementById('kfol-three');
+    const svg = root.querySelector('.simplex');
+    const buttons = [...root.querySelectorAll('button')];
+    const status = root.querySelector('[aria-live]');
+    const source = [[4,3],[3,4],[3,3]];
+    const restore = state => {
+      const value = state?.modelContent?.selectedMask;
+      return Number.isInteger(value) && value >= 0 && value < 8 ? value : 3;
+    };
+    let mask = restore(window.openai?.widgetState);
+    const node = (tag,attrs,text) => {
+      const el = document.createElementNS('http://www.w3.org/2000/svg',tag);
+      for (const [key,value] of Object.entries(attrs)) el.setAttribute(key,value);
+      if (text !== undefined) el.textContent = text;
+      svg.appendChild(el);
+      return el;
+    };
+    const gcd = (a,b) => b ? gcd(b,a%b) : a;
+    function draw() {
+      const width = Math.round(svg.getBoundingClientRect().width);
+      if (!width) return;
+      const side = Math.min(width-32,484);
+      const height = side * Math.sqrt(3)/2;
+      const mid = width/2, bottom = height+31;
+      const xy = (a,b) => [mid+(b-a)*side/2,31+(a+b)*height];
+      const A=xy(1,0), B=xy(0,1), C=xy(0,0);
+      svg.setAttribute('viewBox',[0,0,width,bottom+31].join(' '));
+      svg.replaceChildren();
+      const line = ([x1,y1],[x2,y2],color) => node('line',{x1,y1,x2,y2,stroke:color,'pointer-events':'none'});
+      for (let n=1;n<7;n++) {
+        const u=n/7;
+        line(xy(u,0),xy(u,1-u),'var(--border)');
+        line(xy(0,u),xy(1-u,u),'var(--border)');
+        line(xy(u,0),xy(0,u),'var(--border)');
+      }
+      node('polygon',{points:[A,B,C].join(' '),fill:'none',stroke:'var(--muted-foreground)'});
+      const label = (x,y,anchor,t) => node('text',{x,y,'text-anchor':anchor,fill:'var(--foreground)'},t);
+      label(A[0]-6,bottom+24,'start','A wins');
+      label(B[0]+6,bottom+24,'end','B wins');
+      label(mid,16,'middle','C wins');
+      node('rect',{x:mid-5,y:26,width:10,height:10,fill:'var(--muted-foreground)','data-tooltip':'Starting leaf · C wins with certainty'});
+      let mixed = 0, selected = 0;
+      const marks = [];
+      for (let bits=1;bits<8;bits++) {
+        const active = (bits & mask) === bits;
+        const terms = source.filter((_,i)=>bits & (1<<i));
+        const single = terms.length === 1;
+        if (!active && !single) continue;
+        const [u,v] = [0,1].map(j=>terms.reduce((z,t)=>z+12/t[j],0));
+        const d=7*u*v, a=12*v, b=12*u, c=d-a-b;
+        const g=gcd(gcd(a,b),c);
+        const [x,y]=xy(a/d,b/d);
+        const desc = (single ? (active?'Selected':'Omitted') : 'Mixed')+' · A, B, C = ('+[a/g,b/g,c/g].join(', ')+') / '+d/g;
+        if (single) {
+          if (active) selected++;
+          node('circle',{cx:x,cy:y,r:6,fill:active?'var(--viz-series-1)':'var(--background)',stroke:active?'none':'var(--muted-foreground)','data-tooltip':desc});
+        } else {
+          mixed++;
+          const r=Math.min(side/75,5);
+          node('rect',{x:x-r/2,y:y-r/2,width:r,height:r,transform:'rotate(45 '+x+' '+y+')',fill:'var(--viz-series-2)','data-tooltip':desc});
+        }
+        if(active) marks.push(desc);
+      }
+      buttons.forEach((el,i)=>el.setAttribute('aria-pressed',String(Boolean(mask & (1<<i)))));
+      svg.setAttribute('aria-label',['A, B, C winner probabilities. Starting leaf C.',...marks].join(' '));
+      status.textContent = selected+' selected · '+mixed+' mixed · '+(1+mixed+selected)+' total '+(selected?'distributions':'distribution');
+    }
+    buttons.forEach((el,i)=>el.addEventListener('click',()=>{
+      mask ^= 1<<i;
+      draw();
+      window.openai?.setWidgetState?.({modelContent:{selectedMask:mask}})?.catch(()=>{});
+    }));
+    window.addEventListener('openai:set_globals',e=>{
+      if (e.detail?.globals && 'widgetState' in e.detail.globals) {
+        mask=restore(e.detail.globals.widgetState);
+        draw();
+      }
+    });
+    new ResizeObserver(draw).observe(svg);
+    draw();
+  })();
+  </script>
+</div>
