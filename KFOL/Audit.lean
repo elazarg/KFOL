@@ -576,8 +576,10 @@ import all KFOL.Rounds.PrefixLaw
 import all KFOL.Rounds.PrefixReach
 import all KFOL.Rounds.ProductBeliefs
 import all KFOL.Rounds.Projection
+import all KFOL.Rounds.Public.Boundary
 import all KFOL.Rounds.Public.Menus
 import all KFOL.Rounds.Public.Nonconvex
+import all KFOL.Rounds.Public.Simplex
 import all KFOL.Rounds.Public.Stage
 import all KFOL.Rounds.Public.Support
 import all KFOL.Rounds.Public.Values

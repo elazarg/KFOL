@@ -4,6 +4,7 @@ public import KFOL.Results.Certificates
 public import KFOL.Results.Algebra
 public import KFOL.Results.Games
 public import KFOL.Rounds.FullAbstraction
+public import KFOL.Rounds.Public.Simplex
 public import KFOL.Definitions.PaperGames
 public import KFOL.Query.Compilation
 public import KFOL.Query.Relations
@@ -1078,6 +1079,18 @@ theorem disclosed_pair_experiments (K : 3 ≤ Fintype.card Role) (order : Explic
         o ∈ possibleWinners ((E G).sequentialValues order) →
         o ∈ possibleWinners ((E H).sequentialValues order) :=
   Rounds.Game.sequentialValues_subset_iff_pair_experiments K order G H o
+
+/-- Even repeated uses with only public choices above them cannot
+distinguish a simplex from its boundary, for any observer. -/
+theorem disclosed_public_insufficient (K : 3 ≤ Fintype.card Role) (order : ExplicitOrder Role) :
+    ∃ g h : Strategic.Tree Role,
+      (publicTree g).sequentialValues order = Set.univ ∧
+      (publicTree h).sequentialValues order = {p | ∃ i, Rounds.Game.weights p i = 0} ∧
+      (publicTree g).sequentialValues order ≠ (publicTree h).sequentialValues order ∧
+      ∀ F : Rounds.Game Role → Rounds.Game Role, Rounds.Game.Public.Tests F →
+        possibleWinners ((F (publicTree g)).sequentialValues order) =
+          possibleWinners ((F (publicTree h)).sequentialValues order) :=
+  Rounds.Game.Public.public_insufficient order K
 
 /-- The observational preorder in the Boolean round language. -/
 theorem disclosed_observation_order (K : 3 ≤ Fintype.card Role) (order : ExplicitOrder Role)
