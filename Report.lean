@@ -3,6 +3,7 @@ module
 public import KFOL.Results.Certificates
 public import KFOL.Results.Algebra
 public import KFOL.Results.Games
+public import KFOL.Rounds.FullAbstraction
 public import KFOL.Definitions.PaperGames
 public import KFOL.Query.Compilation
 public import KFOL.Query.Relations
@@ -1058,6 +1059,45 @@ theorem scalar_rational_values : ∀ {Role : Type u} [Fintype Role] [DecidableEq
       term.UnaryGenerated ∧ (term.game a b).sequentialValues order =
         {Rounds.Game.Scalar.distribution a b (q:ℝ) (by exact_mod_cast h0) (by exact_mod_cast h1)}) :=
   @KFOL.Results.scalar_rational_values
+
+section
+open Rounds.Game GameTheory.Languages.Bridges.FOSGToEFG
+variable {Role : Type u} [Fintype Role] [DecidableEq Role]
+
+/-- Compactness in the real coordinates of actual SE winner laws. -/
+theorem disclosed_compact (G : Rounds.Game Role) (order : ExplicitOrder Role) :
+    IsCompact (Rounds.Game.weights '' G.sequentialValues order) :=
+  Rounds.Game.compact_sequentialValues G order
+
+/-- Arbitrary menus in the compared games. A single simultaneous pair
+on the unique path to the component suffices. -/
+theorem disclosed_pair_experiments (K : 3 ≤ Fintype.card Role) (order : ExplicitOrder Role)
+    (G H : Rounds.Game Role) (o : Role) :
+    G.sequentialValues order ⊆ H.sequentialValues order ↔
+      ∀ E : Rounds.Game Role → Rounds.Game Role, PairGate.Experiment E →
+        o ∈ possibleWinners ((E G).sequentialValues order) →
+        o ∈ possibleWinners ((E H).sequentialValues order) :=
+  Rounds.Game.sequentialValues_subset_iff_pair_experiments K order G H o
+
+/-- The observational preorder in the Boolean round language. -/
+theorem disclosed_observation_order (K : 3 ≤ Fintype.card Role) (order : ExplicitOrder Role)
+    (G H : Rounds.Game Role) (o : Role) :
+    G.sequentialValues order ⊆ H.sequentialValues order ↔
+      ∀ C : Rounds.Game.Context Role, C.BooleanMenus →
+        o ∈ possibleWinners ((C.fill G).sequentialValues order) →
+        o ∈ possibleWinners ((C.fill H).sequentialValues order) :=
+  Rounds.Game.sequentialValues_subset_iff_boolean K order G H o
+
+/-- Full abstraction for one observer without a two-role restriction. -/
+theorem disclosed_full_abstraction (K : 3 ≤ Fintype.card Role) (order : ExplicitOrder Role)
+    (G H : Rounds.Game Role) (o : Role) :
+    G.sequentialValues order = H.sequentialValues order ↔
+      ∀ C : Rounds.Game.Context Role, C.BooleanMenus →
+        (o ∈ possibleWinners ((C.fill G).sequentialValues order) ↔
+        o ∈ possibleWinners ((C.fill H).sequentialValues order)) :=
+  Rounds.Game.sequentialValues_eq_iff_boolean K order G H o
+
+end
 
 theorem pair_game_boolean_full_abstraction : ∀ {Role : Type u} [Fintype Role] [DecidableEq Role]
     (a b c : Role) (_hab : a ≠ b) (_hac : a ≠ c) (_hbc : b ≠ c)

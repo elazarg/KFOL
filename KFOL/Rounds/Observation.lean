@@ -44,14 +44,14 @@ end
 
 /-- A single rational lower bound separates a point from a nonempty compact
 set in the probability simplex. Zero coordinates of the point are allowed. -/
-theorem rational_threshold {Y : Set (Role → ℝ)} {p : Role → ℝ}
+theorem rational_threshold_lt {Y : Set (Role → ℝ)} {p : Role → ℝ}
     (compact : IsCompact Y) (ne : Y.Nonempty)
     (simplex : ∀ q ∈ Y, (∀ i, 0 ≤ q i) ∧ ∑ i, q i = 1)
     (nonneg : ∀ i, 0 ≤ p i) (mass : ∑ i, p i = 1) (miss : p ∉ Y) :
-    ∃ t : Role → ℚ, (∀ i, 0 ≤ t i ∧ (t i : ℝ) ≤ p i) ∧
+    ∃ t : Role → ℚ, (∀ i, 0 ≤ t i ∧ (t i : ℝ) ≤ p i ∧ t i < 1) ∧
       (∃ k, 0 < t k) ∧ ∀ q ∈ Y, ∃ i, q i < (t i : ℝ) := by
   classical
-  let T := {t : Role → ℚ // ∀ i, 0 ≤ t i ∧ (t i : ℝ) ≤ p i}
+  let T := {t : Role → ℚ // ∀ i, 0 ≤ t i ∧ (t i : ℝ) ≤ p i ∧ t i < 1}
   let : Nonempty T := ⟨⟨fun _ => 0, fun i => by simp [nonneg i]⟩⟩
   let U : T → Set (Role → ℝ) := fun t => ⋃ i, {q | q i < (t.val i : ℝ)}
   have op : ∀ t, IsOpen (U t) :=
@@ -73,11 +73,15 @@ theorem rational_threshold {Y : Set (Role → ℝ)} {p : Role → ℝ}
     obtain ⟨i, hi⟩ := deficit
     obtain ⟨r, hr, rp⟩ := exists_rat_btwn hi
     have hr0 : 0 ≤ r := by exact_mod_cast (hn i).trans hr.le
+    have hr1 : r < 1 := by
+      have hi1 := Finset.single_le_sum (f := p) (fun j _ => nonneg j) (Finset.mem_univ i)
+      rw [mass] at hi1
+      exact_mod_cast rp.trans_le hi1
     let t : T := ⟨fun j => if j = i then r else 0, by
       intro j
       by_cases hj : j = i
       · subst j
-        simp [hr0, rp.le]
+        simp [hr0, rp.le, hr1]
       · simp [hj, nonneg j]⟩
     exact Set.mem_iUnion.mpr ⟨t, Set.mem_iUnion.mpr ⟨i, by simpa [t] using hr⟩⟩
   have directed : Directed (· ⊆ ·) U := by
@@ -85,7 +89,8 @@ theorem rational_threshold {Y : Set (Role → ℝ)} {p : Role → ℝ}
     let c : T := ⟨fun i => max (a.val i) (b.val i), fun i => by
       exact ⟨(a.property i).1.trans (le_max_left _ _), by
         rw [Rat.cast_max]
-        exact max_le (a.property i).2 (b.property i).2⟩⟩
+        exact max_le (a.property i).2.1 (b.property i).2.1,
+        max_lt (a.property i).2.2 (b.property i).2.2⟩⟩
     have sub (t : T) (ht : ∀ i, t.val i ≤ c.val i) : U t ⊆ U c := by
       intro q hq
       obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hq
@@ -97,5 +102,14 @@ theorem rational_threshold {Y : Set (Role → ℝ)} {p : Role → ℝ}
   obtain ⟨q,hq⟩ := ne
   obtain ⟨k,hk⟩ := Set.mem_iUnion.mp (ht hq)
   exact ⟨k, by exact_mod_cast lt_of_le_of_lt ((simplex q hq).1 k) hk⟩
+
+theorem rational_threshold {Y : Set (Role → ℝ)} {p : Role → ℝ}
+    (compact : IsCompact Y) (ne : Y.Nonempty)
+    (simplex : ∀ q ∈ Y, (∀ i, 0 ≤ q i) ∧ ∑ i, q i = 1)
+    (nonneg : ∀ i, 0 ≤ p i) (mass : ∑ i, p i = 1) (miss : p ∉ Y) :
+    ∃ t : Role → ℚ, (∀ i, 0 ≤ t i ∧ (t i : ℝ) ≤ p i) ∧
+      (∃ k, 0 < t k) ∧ ∀ q ∈ Y, ∃ i, q i < (t i : ℝ) := by
+  obtain ⟨t, ht, hk, hm⟩ := rational_threshold_lt compact ne simplex nonneg mass miss
+  exact ⟨t, fun i => ⟨(ht i).1, (ht i).2.1⟩, hk, hm⟩
 
 end KFOL.Rounds.Game

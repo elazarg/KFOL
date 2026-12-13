@@ -123,9 +123,9 @@ theorem compact_sequentialValues (G : Game Role) (order : ExplicitOrder Role) :
 
 /-- A missing equilibrium distribution can be detected by simultaneous
 rational lower bounds on the shares of the players. -/
-theorem separating_threshold (G : Game Role) (order : ExplicitOrder Role)
+theorem separating_threshold_lt (G : Game Role) (order : ExplicitOrder Role)
     (p : PMF Role) (miss : p ∉ G.sequentialValues order) :
-    ∃ t : Role → ℚ, (∀ i, 0 ≤ t i ∧ (t i : ℝ) ≤ weights p i) ∧
+    ∃ t : Role → ℚ, (∀ i, 0 ≤ t i ∧ (t i : ℝ) ≤ weights p i ∧ t i < 1) ∧
       (∃ k, 0 < t k) ∧ ∀ q ∈ G.sequentialValues order, ∃ i, weights q i < (t i : ℝ) := by
   have hs : ∀ q ∈ weights '' G.sequentialValues order, (∀ i, 0 ≤ q i) ∧ ∑ i, q i = 1 := by
     rintro _ ⟨q, _, rfl⟩
@@ -133,9 +133,16 @@ theorem separating_threshold (G : Game Role) (order : ExplicitOrder Role)
   have hm : weights p ∉ weights '' G.sequentialValues order := by
     rintro ⟨q, hq, e⟩
     exact miss (weights_injective e ▸ hq)
-  obtain ⟨t, ht, hk, h⟩ := rational_threshold (G.compact_sequentialValues order)
+  obtain ⟨t, ht, hk, h⟩ := rational_threshold_lt (G.compact_sequentialValues order)
     ((G.sequentialValues_nonempty order).image weights) hs (fun _ => ENNReal.toReal_nonneg)
     (mem_simplexWeights.mp (PMF.toReal_mem_simplexWeights p)).2 hm
   exact ⟨t, ht, hk, fun q hq => h _ ⟨q, hq, rfl⟩⟩
+
+theorem separating_threshold (G : Game Role) (order : ExplicitOrder Role)
+    (p : PMF Role) (miss : p ∉ G.sequentialValues order) :
+    ∃ t : Role → ℚ, (∀ i, 0 ≤ t i ∧ (t i : ℝ) ≤ weights p i) ∧
+      (∃ k, 0 < t k) ∧ ∀ q ∈ G.sequentialValues order, ∃ i, weights q i < (t i : ℝ) := by
+  obtain ⟨t, ht, hk, hm⟩ := separating_threshold_lt G order p miss
+  exact ⟨t, fun i => ⟨(ht i).1, (ht i).2.1⟩, hk, hm⟩
 
 end KFOL.Rounds.Game
