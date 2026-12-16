@@ -2,7 +2,7 @@ module
 
 public import KFOL.Complexity.CircuitRecords
 public import KFOL.Complexity.FiniteSignatureVerifier
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Binary
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Binary
 
 /-! Native cached evaluation of original shared graphs in a fixed finite
 algebra. Values are constant-width; graph references remain binary names. -/

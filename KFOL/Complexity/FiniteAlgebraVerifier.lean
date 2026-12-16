@@ -2,8 +2,8 @@ module
 
 public import KFOL.Complexity.ResetUnionVariables
 public import KFOL.Complexity.FiniteValueWitness
-public import Complexity.Computability.Complexity.Classes.NP
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
+public import CslibFrontier.Computability.Complexity.Classes.NP
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
 
 /-! # Native short countervaluation certificates for finite reset/union algebras -/
 

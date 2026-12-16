@@ -1,7 +1,7 @@
 module
 
 public import KFOL.Complexity.FullSparseEvaluation
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Iteration
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Iteration
 
 /-! # A polynomial-time machine for an addressed group entry
 

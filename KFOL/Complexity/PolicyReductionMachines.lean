@@ -1,5 +1,5 @@
 module
-public import Complexity.Computability.Machines.Turing.MultiTape.Encodings.Finite
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.Finite
 public import KFOL.Complexity.PolicyTermMachines
 public import KFOL.Complexity.ResetUnionReduction
 public import KFOL.Complexity.FiniteTermDecoding

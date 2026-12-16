@@ -30,7 +30,7 @@ example (weight : ℕ → ℕ) (g : Guard ℕ) :
 #print axioms KFOL.Owner.Term.guardAnnotationWeight_le_encode
 
 /-- info: 'KFOL.Owner.Term.guards_withOwner_outsider' depends on axioms:
-[propext, Quot.sound] -/
+[propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms KFOL.Owner.Term.guards_withOwner_outsider
 

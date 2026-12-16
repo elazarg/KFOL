@@ -1,7 +1,7 @@
 module
 
 public import KFOL.Complexity.TablePeelingFrontend
-public import Complexity.Computability.Complexity.Classes.Space.Closure
+public import CslibFrontier.Computability.Complexity.Classes.Space.Closure
 
 /-! # Clocks and the initial output test for the exact interpolation game -/
 

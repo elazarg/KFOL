@@ -1,6 +1,6 @@
 module
 public import KFOL.Complexity.FullTermMachines
-public import Complexity.Computability.Machines.Turing.MultiTape.Encodings.Length
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.Length
 public import Mathlib.Tactic.Linarith
 @[expose] public section
 namespace KFOL.Complexity.FullTermSize

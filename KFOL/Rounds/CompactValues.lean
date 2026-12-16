@@ -63,14 +63,14 @@ theorem compact_roundOperator (sizes : Role → ℕ)
   have cp (a : A) (r : Role) : Continuous fun x : X => (p x a r).toReal := by
     change Continuous fun x : X => weights (p x a) r
     simp_rw [fun x => (hp x a).2]
-    exact (continuous_apply r).comp (continuous_subtype_val.comp
+    exact (continuous_apply r).comp (continuous_subtypeVal.comp
       ((continuous_apply a).comp continuous_fst))
   have cm (i : Role) (j : Fin (sizes i+1)) :
       Continuous fun x : X => (μ x i j).toReal := by
     have eq (x : X) : (μ x i j).toReal = (x.2 i).val j :=
       congrFun (PMF.ofSimplex_toReal (x.2 i).property) j
     simp_rw [eq]
-    exact (continuous_apply j).comp (continuous_subtype_val.comp
+    exact (continuous_apply j).comp (continuous_subtypeVal.comp
       ((continuous_apply i).comp continuous_snd))
   let value (x : X) := weights ((independentProduct (μ x)).bind (p x))
   have cv := continuous_stage_mass sizes p μ cp cm

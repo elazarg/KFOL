@@ -1,7 +1,7 @@
 module
 
 public import KFOL.Definitions.CoreNormalForm
-public import Complexity.Computability.Complexity.Classes.Space.TQBF.Prenex
+public import CslibFrontier.Computability.Complexity.Classes.Space.TQBF.Prenex
 
 /-! # Recognition of core term operations from their normal forms
 

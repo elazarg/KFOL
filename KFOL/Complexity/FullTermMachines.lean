@@ -1,8 +1,8 @@
 module
 public import KFOL.Algorithms.FullTermCode
 public import KFOL.Complexity.FiniteTermMachines
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Plain
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Plain
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
 @[expose] public section
 namespace KFOL.Complexity.FullTermMachines
 open Turing.MultiTapeTM ComputableInPolyTime

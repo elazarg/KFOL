@@ -120,7 +120,7 @@ theorem normalGuards_normalized (D : Label → Finset Role) (top : Finset Role) 
     cases List.mem_singleton.mp hg
     intro i _ _
     change ∅ ≠ top
-    exact Ne.symm (Finset.nonempty_iff_ne_empty.mp htop)
+    exact Ne.symm (Finset.ne_empty_iff_nonempty.mpr htop)
   | step s t hs ht =>
     intro g hg
     rw [normalGuards_step] at hg

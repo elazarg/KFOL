@@ -77,7 +77,7 @@ private theorem rootGate_polyTime : ComputableInPolyTime
 private theorem rootGate_view {n : ℕ} (root : Fin n) (p : GuardRecord.Record n) :
     rootGate root.val (recordView p) = decide (p.1 = root ↔ p.2 = ∅) := by
   simp only [rootGate, recordView, zero_encode, Fin.val_inj]
-  split_ifs <;> simp_all
+  split_ifs <;> simp_all [← Finset.not_nonempty_iff_eq_empty]
 
 private def goodRecord (records : List Record) (root : ℕ) (p : Record) : Bool :=
   rootGate root p && selfFree p && ReachMachine.constructible (records, p.2) &&

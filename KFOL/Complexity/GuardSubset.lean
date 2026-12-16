@@ -2,7 +2,7 @@ module
 
 public import KFOL.Algorithms.GuardWords
 public import KFOL.Complexity.SuffixFold
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Pi
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Pi
 
 /-! # A native machine-certified prerequisite subset test on membership words -/
 

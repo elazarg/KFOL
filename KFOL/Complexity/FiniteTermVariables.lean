@@ -1,6 +1,6 @@
 module
 public import KFOL.Complexity.FiniteTermDecoding
-public import Complexity.Computability.Machines.Turing.MultiTape.Encodings.Length
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.Length
 @[expose] public section
 namespace KFOL.Complexity.FiniteTermVariables
 open Turing.MultiTapeTM ComputableInPolyTime

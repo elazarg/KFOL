@@ -167,7 +167,7 @@ theorem exists_single_support (r : Role) (extra : Finset V) (hn : extra.Nonempty
     by_cases he : S = ∅
     · subst S
       exact ⟨.var x, rfl⟩
-    · obtain ⟨t, ht⟩ := ih (Finset.nonempty_iff_ne_empty.mpr he)
+    · obtain ⟨t, ht⟩ := ih (Finset.ne_empty_iff_nonempty.mp he)
       refine ⟨choiceTerm r (.var x) t, ?_⟩
       rw [owned_supports, ht]
       ext H
@@ -193,7 +193,7 @@ theorem completion_eq_iff {legal : Set (Finset V)} (r : Role) (s t : CoreTerm Ro
     · subst extra
       specialize test .hole
       simpa only [Context.plug, legal_iff_empty] using test
-    · obtain ⟨fold, hf⟩ := exists_single_support r extra (Finset.nonempty_iff_ne_empty.mpr he)
+    · obtain ⟨fold, hf⟩ := exists_single_support r extra (Finset.ne_empty_iff_nonempty.mp he)
       specialize test (.left r .hole fold)
       simpa only [legal_iff_empty, Context.plug, owned_supports, hf, mem_completion_product,
         Set.mem_singleton_iff, forall_eq, Finset.union_empty] using test

@@ -147,7 +147,7 @@ theorem separates_iff (L U : Finset (Fin (n+3))) (hLU : L ⊆ U) :
       · simp [anyBit,hL]
       · apply decide_eq_true
         exact Finset.card_pos.mp (by simp only [hL,Finset.card_empty] at hlt; exact hlt)
-    have hLpos : 0 < L.card := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hL)
+    have hLpos : 0 < L.card := Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hL)
     by_cases hU3 : 3≤U.card
     · let d := max 3 (L.card+1)
       have hdU : d≤U.card := max_le hU3 (by omega)

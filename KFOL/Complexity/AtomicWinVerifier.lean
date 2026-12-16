@@ -4,7 +4,7 @@ public import KFOL.Definitions.AtomicDecision
 public import KFOL.Complexity.FullSparseSemantics
 public import KFOL.Complexity.FullTermDictionary
 public import KFOL.Complexity.FiniteValueWitness
-public import Complexity.Computability.Complexity.Classes.NP
+public import CslibFrontier.Computability.Complexity.Classes.NP
 
 /-! # Native NP certificates for atomic possible winners
 

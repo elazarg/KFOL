@@ -2,7 +2,7 @@ module
 
 public import KFOL.Complexity.ExplicitSourceHardness
 public import KFOL.Complexity.TablePeelingFrontend
-public import Complexity.Computability.Complexity.Classes.Space.Closure
+public import CslibFrontier.Computability.Complexity.Classes.Space.Closure
 
 /-! # Polynomial-space transfer from explicit winners to explicit source bits
 

@@ -25,7 +25,7 @@ theorem constructible_of_feasible (t : Term Var) {A : Finset Var}
     · subst A
       exact .empty
     · obtain ⟨j, hj, hAe⟩ := t.antimatroid.accessible A hA
-        (Finset.nonempty_iff_ne_empty.mpr he)
+        (Finset.ne_empty_iff_nonempty.mp he)
       have hc : (A.erase j).card < n := by
         rw [← hn]
         exact Finset.card_lt_card (Finset.erase_ssubset hj)

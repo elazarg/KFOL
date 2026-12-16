@@ -1,9 +1,9 @@
 module
 public import KFOL.Definitions.Reductions
 public import KFOL.Complexity.Language
-public import Complexity.Computability.Complexity.Problems.ThreeSAT
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.List
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
+public import CslibFrontier.Computability.Complexity.Problems.ThreeSAT
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.List
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
 @[expose] public section
 namespace KFOL.Complexity.CNFHardness
 open Turing.MultiTapeTM ComputableInPolyTime

@@ -2,8 +2,8 @@ module
 
 public import KFOL.Algorithms.FiniteTermCode
 public import KFOL.Complexity.Dictionary
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Pi
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Finite
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Pi
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Finite
 
 /-! # Native constructors for a fixed finite dependent signature
 

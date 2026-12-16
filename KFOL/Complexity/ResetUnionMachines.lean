@@ -2,7 +2,7 @@ module
 
 public import KFOL.Algorithms.ResetUnionCode
 public import KFOL.Complexity.TermSupport
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Binary
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Binary
 
 /-! # Native machine constructors for reset/union prefix trees -/
 

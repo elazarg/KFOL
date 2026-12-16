@@ -153,9 +153,9 @@ theorem possibleWinners_eq_strictChoice (owner : Role) :
     · have hi : H.winner p.right ∈ H.possibleWinners := ⟨p.right, hp.2.2, rfl⟩
       simp only [h, Set.mem_empty_iff_false] at hi
   · have left_nonempty : G.possibleWinners.Nonempty :=
-      Set.nonempty_iff_ne_empty.mpr fun h => empty (Or.inl h)
+      Set.ne_empty_iff_nonempty.mp fun h => empty (Or.inl h)
     have right_nonempty : H.possibleWinners.Nonempty :=
-      Set.nonempty_iff_ne_empty.mpr fun h => empty (Or.inr h)
+      Set.ne_empty_iff_nonempty.mp fun h => empty (Or.inr h)
     rw [strictChoice, ite_eq_right empty]
     split_ifs with forced
     · exact possibleWinners_eq_singleton left_nonempty right_nonempty forced

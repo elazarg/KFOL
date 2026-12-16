@@ -10,7 +10,7 @@ public import KFOL.Complexity.GuardedPairMachines
 public import KFOL.Complexity.CircuitGeneratorRecords
 public import KFOL.Algorithms.FullTermCode.View
 public import KFOL.Algorithms.TermCode
-public import Complexity.Computability.Complexity.Reduction
+public import CslibFrontier.Computability.Complexity.Reduction
 
 /-! # Mathematical decision problems and their original binary presentations
 

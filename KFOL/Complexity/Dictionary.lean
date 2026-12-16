@@ -2,8 +2,8 @@ module
 
 public import KFOL.Complexity.BlockScan
 public import KFOL.Algorithms.GuardRecord
-public import Complexity.Foundations.Data.BitString.Binary
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.EraseDupsBy
+public import CslibFrontier.Foundations.Data.BitString.Binary
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.EraseDupsBy
 
 /-! # Sparse binary-label and complete dictionary machines
 

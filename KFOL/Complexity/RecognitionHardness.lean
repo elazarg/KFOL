@@ -1,11 +1,11 @@
 module
 
 public import KFOL.Reductions.PrenexReduction
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.List
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Pair
-public import Complexity.Logics.Propositional.CNF.PolyTime
-public import Complexity.Foundations.Data.List.Counting
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.List
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Pair
+public import CslibFrontier.Logics.Propositional.CNF.PolyTime
+public import CslibFrontier.Foundations.Data.List.Counting
 
 /-! # The reduction to recognition runs in polynomial time
 

@@ -118,7 +118,7 @@ canonical lattice. -/
 noncomputable def compactArguments (f : SupHom A (SupHom A A)) :
     SupHom (PositiveCompact (Ideals A)) (SupHom (PositiveCompact (Ideals A)) A) where
   toFun a := (f ((principalEquiv (A := A)).symm a)).comp
-    ((principalEquiv (A := A)).symm : SupHom _ _)
+    (SupHom.ofClass (principalEquiv (A := A)).symm)
   map_sup' a b := by
     apply DFunLike.ext
     intro c

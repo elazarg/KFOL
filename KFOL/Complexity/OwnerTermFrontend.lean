@@ -4,7 +4,7 @@ public import KFOL.Complexity.FiniteFoldRuntime
 public import KFOL.Complexity.OwnerTermMachines
 public import KFOL.Owner.GuardEncoding
 public import KFOL.Owner.Completeness
-public import Complexity.Computability.Machines.Turing.MultiTape.Encodings.Length
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.Length
 
 /-! # Original one-owner tree annotations, uniformly in the ambient role count -/
 

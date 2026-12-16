@@ -56,15 +56,15 @@ example (v : ℕ → WinnerSet (Fin 3)) :
 #print axioms KFOL.Reductions.ResetChoice.equation_valid_iff_unsatisfiable
 
 /-- info: 'KFOL.Reductions.RawPair.equation_size_le' depends on axioms:
-[propext, Quot.sound] -/
+[propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms KFOL.Reductions.RawPair.equation_size_le
 /-- info: 'KFOL.Reductions.RawPair.twoOwnerEquation_size_le' depends on axioms:
-[propext, Quot.sound] -/
+[propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms KFOL.Reductions.RawPair.twoOwnerEquation_size_le
 /-- info: 'KFOL.Reductions.ResetChoice.equation_size_le' depends on axioms:
-[propext, Quot.sound] -/
+[propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms KFOL.Reductions.ResetChoice.equation_size_le
 

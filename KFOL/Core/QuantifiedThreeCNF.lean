@@ -2,7 +2,7 @@ module
 
 public import KFOL.Core.ThreeSlotQuantified
 public import KFOL.Reductions.PrenexReduction
-public import Complexity.Logics.Propositional.CNF.ThreeCNF
+public import CslibFrontier.Logics.Propositional.CNF.ThreeCNF
 
 /-! # Three-clause splitting after a quantified prefix
 

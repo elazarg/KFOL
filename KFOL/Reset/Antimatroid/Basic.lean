@@ -34,7 +34,7 @@ theorem root_mem_of_nonempty (F : RootedAntimatroid Var) {A : Finset Var}
     · have hc : (A.erase a).card < n := by
         rw [← hn]
         exact Finset.card_lt_card (Finset.erase_ssubset ha)
-      exact Finset.mem_of_mem_erase (ih _ hc herase (Finset.nonempty_iff_ne_empty.mpr he) rfl)
+      exact Finset.mem_of_mem_erase (ih _ hc herase (Finset.ne_empty_iff_nonempty.mp he) rfl)
 
 theorem root_mem_ground (F : RootedAntimatroid Var) : F.root ∈ F.ground :=
   F.subset_ground _ F.root_mem (Finset.mem_singleton_self _)

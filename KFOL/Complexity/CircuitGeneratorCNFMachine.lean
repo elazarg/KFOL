@@ -56,7 +56,7 @@ noncomputable abbrev cnfInputEncoding := encPair clausesEncoding (encPair encNat
   have hn := (lengthBinary_polyTime encNat).comp (flattenNat_polyTime.comp ht)
   have hoffset := binary_add.comp (ho.prod (binary_mul' (const 2) hn))
   have hnode := clauseNodes_polyTime.comp (hclause.prod (hprevious.prod (hr.prod hoffset)))
-  have hz := (ComputableInPolyTime.of_tidy (ComputableTidilyInPolyTime.zipIdx refsEncoding)).comp
+  have hz := (ComputableInPolyTime.zipIdx refsEncoding).comp
     (fst clausesEncoding (encPair encNat (encPair encNat encNat)))
   have h := flatMapWithInput (f := fun (p : CNFInput) (item : List ℕ × ℕ) =>
     clauseNodes item.1 (prefixOutput (p.1.take item.2) p.2.1 p.2.2.1 p.2.2.2) p.2.2.1

@@ -294,7 +294,7 @@ theorem card_winnerSet [Fintype Role] :
   classical
   let e : WinnerSet Role ≃ {S : Set Role // S ≠ ∅} :=
     { toFun := fun A => ⟨A.val, A.property.ne_empty⟩
-      invFun := fun A => ⟨A.val, Set.nonempty_iff_ne_empty.mpr A.property⟩
+      invFun := fun A => ⟨A.val, Set.ne_empty_iff_nonempty.mp A.property⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
   rw [Nat.card_congr e, Nat.card_eq_fintype_card,

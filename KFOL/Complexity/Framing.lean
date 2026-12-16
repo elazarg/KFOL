@@ -2,7 +2,7 @@ module
 
 public import KFOL.Algorithms.Words
 public import KFOL.Complexity.SuffixFold
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Option
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Option
 
 /-! # Complete machine-certified parsing of the paper's binary framing
 

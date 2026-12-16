@@ -56,8 +56,7 @@ noncomputable abbrev consistencyEncoding := encPair (encList (encPair encNat enc
   have hposition := binary_add.comp (ho.prod (binary_mul' (const 2) hi))
   have hnode := cons' (resetGate_polyTime.comp (hm.prod hl))
     (cons' (resetGate_polyTime.comp (hposition.prod hr)) (const []))
-  have hz := (ComputableInPolyTime.of_tidy
-    (ComputableTidilyInPolyTime.zipIdx (encPair encNat encNat))).comp
+  have hz := (ComputableInPolyTime.zipIdx (encPair encNat encNat)).comp
     (fst (encList (encPair encNat encNat)) (encPair encNat encNat))
   have h := flatMapWithInput (f := fun (p : List (ℕ × ℕ) × (ℕ × ℕ)) (item : (ℕ × ℕ) × ℕ) =>
     [resetGate p.2.1 item.1.1,resetGate (p.2.2 + 2 * item.2) item.1.2]) hz hnode

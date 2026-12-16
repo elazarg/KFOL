@@ -1,7 +1,7 @@
 module
 
 public import KFOL.Reductions.RawSubsignature
-public import Complexity.Computability.Complexity.Classes.P
+public import CslibFrontier.Computability.Complexity.Classes.P
 public import KFOL.Complexity.Language
 public import KFOL.Complexity.FiniteTermVariables
 public import KFOL.Complexity.FiniteTermDecoding

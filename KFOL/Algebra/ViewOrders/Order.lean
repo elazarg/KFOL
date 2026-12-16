@@ -56,8 +56,7 @@ theorem order_layers (three : Fin 3 ↪ Role) (k r : Role) (p q : PlayerView k) 
   cases p <;> cases q
   all_goals unfold choice union
   all_goals split_ifs <;> simp_all [Subtype.ext_iff]
-  all_goals try split_ifs
-  all_goals try simp_all [Subtype.ext_iff]
+  all_goals try simp_all
   all_goals aesop
 
 /-- The quotient table is genuinely the join in the displayed order. -/

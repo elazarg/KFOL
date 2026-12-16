@@ -1,8 +1,8 @@
 module
 
-public import Complexity.Computability.Complexity.Classes.Space.GeneralizedGeography.Membership
-public import Complexity.Computability.Complexity.Classes.Alternation.Savitch
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
+public import CslibFrontier.Computability.Complexity.Classes.Space.GeneralizedGeography.Membership
+public import CslibFrontier.Computability.Complexity.Classes.Alternation.Savitch
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
 
 /-! # Explicit polynomial-length games on consecutive blocks
 

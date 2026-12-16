@@ -2,7 +2,7 @@ module
 
 public import KFOL.Complexity.ResetUnionCompleteness
 public import KFOL.Complexity.ResetUnionDecoding
-public import Complexity.Computability.Complexity.Classes.NP.Witness
+public import CslibFrontier.Computability.Complexity.Classes.NP.Witness
 
 /-! # Full binary-language coNP completeness, with malformed codes rejected -/
 

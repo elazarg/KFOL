@@ -1,7 +1,7 @@
 module
 
 public import KFOL.Complexity.OwnerRuntime
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
 
 /-! # Complete owner saturation runs with recorded construction frames -/
 

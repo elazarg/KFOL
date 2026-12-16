@@ -1,7 +1,7 @@
 module
 public import KFOL.Complexity.FullCounterCorrectness
 public import KFOL.Complexity.FullPublicReduction
-public import Complexity.Computability.Complexity.Classes.NP.Witness
+public import CslibFrontier.Computability.Complexity.Classes.NP.Witness
 @[expose] public section
 namespace KFOL.Complexity.FullCompleteness
 open Turing.MultiTapeTM

@@ -2,7 +2,7 @@ module
 
 public import KFOL.Core.QuantifiedThreeCNF
 public import KFOL.Complexity.RecognitionHardness
-public import Complexity.Logics.Propositional.CNF.ThreeCNF.PolyTime
+public import CslibFrontier.Logics.Propositional.CNF.ThreeCNF.PolyTime
 
 /-! # Computing the three-slot quantified formula from an encoded input
 

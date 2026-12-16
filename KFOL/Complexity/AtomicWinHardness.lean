@@ -1,8 +1,8 @@
 module
 
 public import KFOL.Complexity.AtomicWinMachines
-public import Complexity.Computability.Complexity.CookLevin.Completeness
-public import Complexity.Computability.Complexity.Reduction
+public import CslibFrontier.Computability.Complexity.CookLevin.Completeness
+public import CslibFrontier.Computability.Complexity.Reduction
 
 /-! # Machine-level SAT hardness of atomic possible-win existence -/
 

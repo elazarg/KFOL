@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Order.FixedPoints
 public import Mathlib.Data.List.Basic
+public import Mathlib.Data.Set.BooleanAlgebra
 
 /-! # Infinite public games and objective-sensitive fixedpoints
 

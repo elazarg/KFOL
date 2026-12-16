@@ -1,7 +1,7 @@
 module
 public import KFOL.Complexity.OptionTraversal
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Finite
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Finite
 public import Mathlib.Data.Fintype.EquivFin
 /-! Shared finite-algebra value codes and padded countervaluation witnesses. -/
 @[expose] public section

@@ -3,8 +3,8 @@ module
 public import KFOL.Complexity.OwnerObservationCompiler
 public import KFOL.Complexity.FiniteSignatureVerifier
 public import KFOL.Definitions.Reductions
-public import Complexity.Computability.Complexity.Classes.NP.Closure
-public import Complexity.Computability.Complexity.Reduction
+public import CslibFrontier.Computability.Complexity.Classes.NP.Closure
+public import CslibFrontier.Computability.Complexity.Reduction
 
 /-! # Original owner-signature word languages and legal-owner checking -/
 @[expose] public section

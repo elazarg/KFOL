@@ -2,7 +2,7 @@ module
 
 public import KFOL.Complexity.Dictionary
 public import KFOL.Algorithms.GuardDescriptor
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Binary
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Binary
 
 /-! # Native machine certificates for complete external descriptor validation -/
 

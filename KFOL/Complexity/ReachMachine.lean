@@ -1,7 +1,7 @@
 module
 
 public import KFOL.Complexity.RawRecords
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Binary
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Binary
 
 /-! # Native polynomial-time greedy closure of listed prerequisites -/
 

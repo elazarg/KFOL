@@ -1,7 +1,7 @@
 module
 public import KFOL.Complexity.FiniteFoldStorage
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Plain
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Plain
 /-! # Native polynomial-time folds with captured context and polynomial annotations -/
 
 @[expose] public section

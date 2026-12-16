@@ -4,7 +4,7 @@ public import KFOL.Complexity.AddressTableOutput
 public import KFOL.Complexity.AddressedEnvelope
 public import KFOL.Complexity.FullSparseSemantics
 public import KFOL.Core.SourceNormalForm
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Div
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Div
 
 /-! # Projecting an explicit winner table to its isolated-source table
 

@@ -1,7 +1,7 @@
 module
 public import KFOL.Complexity.FullTermFoldRuntime
 public import KFOL.Algorithms.FullTermCode.Validation
-public import Complexity.Computability.Machines.Turing.MultiTape.Encodings.Length
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.Length
 @[expose] public section
 namespace KFOL.Complexity.FullSparseEvaluation
 open Turing.MultiTapeTM ComputableInPolyTime

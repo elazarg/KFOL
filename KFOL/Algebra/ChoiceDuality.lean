@@ -152,7 +152,7 @@ theorem neg_move {P : (Var → Set Role) → Prop} {p q : Role} (hpq : p ≠ q)
   refine ⟨t, fun values => (ht values).trans ?_⟩
   by_cases h : P values
   · simp [indicator, h, ChoiceDuality.own, hpq]
-  · simp [indicator, h, ChoiceDuality.own, hpq.symm]
+  · simp [indicator, h, ChoiceDuality.own, hpq.symm, (Set.singleton_nonempty p).ne_empty.symm]
 
 theorem move {P : (Var → Set Role) → Prop} {p q : Role}
     (hP : Expressible (indicator P p)) : Expressible (indicator P q) := by

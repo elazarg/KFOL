@@ -121,8 +121,8 @@ theorem lowerAdjoint_comap_principal (f : SupHom A B) (a : A) :
 
 /-- The algebra homomorphism determined by an ideal-lattice map. -/
 noncomputable def recoverHom (g : IdealMap (Ideals B) (Ideals A)) : SupHom A B :=
-  ((principalEquiv (A := B)).symm : SupHom _ _).comp
-    ((IdealMap.onCompacts g).comp (principalEquiv (A := A) : SupHom _ _))
+  (SupHom.ofClass (principalEquiv (A := B)).symm).comp
+    ((IdealMap.onCompacts g).comp (SupHom.ofClass (principalEquiv (A := A))))
 
 theorem principal_recoverHom (g : IdealMap (Ideals B) (Ideals A)) (a : A) :
     principal (recoverHom g a) = IdealMap.lowerAdjoint g (principal a) := by

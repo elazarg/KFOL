@@ -1,7 +1,7 @@
 module
 public import KFOL.Complexity.PolicyGuardWeight
 public import KFOL.Complexity.PolicyGuardMachines
-public import Complexity.Computability.Machines.Turing.MultiTape.Encodings.Length
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.Length
 @[expose] public section
 namespace KFOL.Complexity.PolicyTermFrontend
 open Turing.MultiTapeTM ComputableInPolyTime

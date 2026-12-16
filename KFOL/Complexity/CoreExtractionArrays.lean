@@ -3,7 +3,7 @@ module
 public import KFOL.Algorithms.FullTermCode.Actions
 public import KFOL.Algorithms.FullTermCode.Validation
 public import KFOL.Complexity.FullTermDecoding
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Binary
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Binary
 
 /-! # Native polynomial-time sparse-array primitives, uniformly in binary K -/
 
@@ -78,7 +78,7 @@ theorem arrayIdentity_polyTime : ComputableInPolyTime
   let callback := encPair arrayEncoding entryEncoding
   have hzip : ComputableInPolyTime (fun forward : List ℕ => forward.zipIdx)
       arrayEncoding (encList entryEncoding) :=
-    .of_tidy (ComputableTidilyInPolyTime.zipIdx encNat)
+    ComputableInPolyTime.zipIdx encNat
   have hv : ComputableInPolyTime (fun p : List ℕ × (ℕ × ℕ) => p.2.1) callback encNat := by fun_prop
   have hi : ComputableInPolyTime (fun p : List ℕ × (ℕ × ℕ) => p.2.2) callback encUnary := by fun_prop
   have htest := decide_eq' hv (unary_to_binary.comp hi)

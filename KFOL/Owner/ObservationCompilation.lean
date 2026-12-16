@@ -91,7 +91,7 @@ theorem exists_observation_owner (three : Fin 3 ↪ Role) (owners : Finset Role)
     · have hm : r ∈ owners.erase observer := Finset.mem_erase.mpr ⟨he,hr⟩
       rw [empty] at hm
       exact False.elim (Finset.notMem_empty r hm)
-  · obtain ⟨other,hm⟩ := Finset.nonempty_iff_ne_empty.mpr empty
+  · obtain ⟨other,hm⟩ := Finset.ne_empty_iff_nonempty.mp empty
     refine ⟨other,(Finset.mem_erase.mp hm).1.symm,?_⟩
     intro r hr
     by_cases he : r = observer

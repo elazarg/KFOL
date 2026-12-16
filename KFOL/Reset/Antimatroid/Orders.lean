@@ -100,7 +100,7 @@ theorem exists_order (F : RootedAntimatroid Var) {A : Finset Var}
     · have hc : (A.erase a).card < n := by
         rw [← hn]
         exact Finset.card_lt_card (Finset.erase_ssubset ha)
-      obtain ⟨xs, hxs, hs⟩ := ih _ hc he (Finset.nonempty_iff_ne_empty.mpr hempty) rfl
+      obtain ⟨xs, hxs, hs⟩ := ih _ hc he (Finset.ne_empty_iff_nonempty.mp hempty) rfl
       have hfresh : a ∉ insert F.root xs.toFinset := by rw [hs]; simp
       have hnew : insert a (insert F.root xs.toFinset) ∈ F.feasible := by
         rw [hs, Finset.insert_erase ha]

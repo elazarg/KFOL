@@ -49,15 +49,17 @@ example (equation : Equation Reset.Symbol ℕ) (gate : Gate (Owner.Symbol Unit) 
 #guard_msgs (whitespace := lax) in
 #print axioms KFOL.Circuit.runFrom_total
 
-/-- info: 'KFOL.Circuit.Equation.eval_some_of_wellFormed' depends on axioms: [propext] -/
+/-- info: 'KFOL.Circuit.Equation.eval_some_of_wellFormed' depends on axioms:
+[propext, Classical.choice] -/
 #guard_msgs (whitespace := lax) in
 #print axioms KFOL.Circuit.Equation.eval_some_of_wellFormed
 
-/-- info: 'KFOL.Circuit.Gate.eval_map' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'KFOL.Circuit.Gate.eval_map' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms KFOL.Circuit.Gate.eval_map
 
-/-- info: 'KFOL.Circuit.Equation.eval_of_unfold' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'KFOL.Circuit.Equation.eval_of_unfold' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms KFOL.Circuit.Equation.eval_of_unfold
 
@@ -73,7 +75,8 @@ example (equation : Equation Reset.Symbol ℕ) (gate : Gate (Owner.Symbol Unit) 
 #guard_msgs (whitespace := lax) in
 #print axioms KFOL.Circuit.ResetCNF.equation_wellFormed
 
-/-- info: 'KFOL.Circuit.ResetCNF.equation_gate_count' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'KFOL.Circuit.ResetCNF.equation_gate_count' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms KFOL.Circuit.ResetCNF.equation_gate_count
 
@@ -117,7 +120,8 @@ example (equation : Equation Reset.Symbol ℕ) (gate : Gate (Owner.Symbol Unit) 
 #guard_msgs (whitespace := lax) in
 #print axioms KFOL.Circuit.ResetCNF.policy_holds_iff_unsatisfiable
 
-/-- info: 'KFOL.Circuit.edgeCount_reset' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'KFOL.Circuit.edgeCount_reset' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms KFOL.Circuit.edgeCount_reset
 
@@ -125,7 +129,8 @@ example (equation : Equation Reset.Symbol ℕ) (gate : Gate (Owner.Symbol Unit) 
 #guard_msgs (whitespace := lax) in
 #print axioms KFOL.Circuit.operationCount_liftReset
 
-/-- info: 'KFOL.Circuit.edgeCount_liftReset' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'KFOL.Circuit.edgeCount_liftReset' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms KFOL.Circuit.edgeCount_liftReset
 

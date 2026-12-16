@@ -2,7 +2,7 @@ module
 public import KFOL.Complexity.PolicyTermMachines
 public import KFOL.Complexity.FiniteFoldRuntime
 public import KFOL.Policies.Recognition
-public import Complexity.Computability.Machines.Turing.MultiTape.Encodings.Finite
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.Finite
 @[expose] public section
 namespace KFOL.Complexity.PolicyGuardMachines
 open Turing.MultiTapeTM ComputableInPolyTime

@@ -1,7 +1,7 @@
 module
 
 public import KFOL.Complexity.OwnerTermMachines
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Plain
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Plain
 
 /-! # Native construction of exact owner paths from recorded frames -/
 

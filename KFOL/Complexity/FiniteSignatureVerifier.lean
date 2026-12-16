@@ -1,7 +1,7 @@
 module
 public import KFOL.Complexity.FiniteValueWitness
 public import KFOL.Complexity.FiniteTermVariables
-public import Complexity.Computability.Complexity.Classes.NP
+public import CslibFrontier.Computability.Complexity.Classes.NP
 @[expose] public section
 namespace KFOL.Complexity.FiniteSignatureVerifier
 open Turing.MultiTapeTM ComputableInPolyTime

@@ -47,7 +47,7 @@ def product (F G : RootedAntimatroid Var) : RootedAntimatroid Var where
       by_cases he : C.erase c = ∅
       · exact Or.inl he
       · exact Or.inr ⟨∅, F.empty_mem, C.erase c, hCe,
-          Finset.nonempty_iff_ne_empty.mpr he, (Finset.empty_union _).symm⟩
+          Finset.ne_empty_iff_nonempty.mp he, (Finset.empty_union _).symm⟩
     · obtain ⟨a, ha, _, A', hA', hu⟩ := F.remove_from_union hA hAC
       exact ⟨a, Finset.mem_union_left _ ha,
         Or.inr ⟨A', hA', C, hC, hne, hu.symm⟩⟩
@@ -55,7 +55,7 @@ def product (F G : RootedAntimatroid Var) : RootedAntimatroid Var where
     Finset.singleton_nonempty _, (Finset.empty_union _).symm⟩
   singleton_unique := by
     rintro a (he | ⟨A, _, C, hC, hne, hu⟩)
-    · exact False.elim (Finset.singleton_ne_empty a he)
+    · exact False.elim ((Finset.singleton_nonempty a).ne_empty he)
     have hr := G.root_mem_of_nonempty hC hne
     have hm : G.root ∈ ({a} : Finset Var) := hu ▸ Finset.mem_union_right A hr
     exact (Finset.mem_singleton.mp hm).symm

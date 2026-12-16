@@ -24,17 +24,17 @@ example {M : Type*} {f : M → M → M} {h : M → M → M → M}
   ⟨laws.project_idem r u, laws.G_zero r a, laws.F_zero r a u, laws.reset_back r a u⟩
 
 /-- info: 'KFOL.Owner.FiniteBasis.basisAxiom_holds' depends on axioms:
-[propext, Quot.sound] -/
+[propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms KFOL.Owner.FiniteBasis.basisAxiom_holds
 
 /-- info: 'KFOL.Owner.FiniteBasis.models_theory_iff' depends on axioms:
-[propext, Quot.sound] -/
+[propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms KFOL.Owner.FiniteBasis.models_theory_iff
 
 /-- info: 'KFOL.Owner.FiniteBasis.Laws.word_normal_form' depends on axioms:
-[propext, Quot.sound] -/
+[propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms KFOL.Owner.FiniteBasis.Laws.word_normal_form
 

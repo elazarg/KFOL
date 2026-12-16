@@ -323,7 +323,7 @@ theorem small_signature_cases (selected : Finset (Operation Role)) :
   · intro h
     by_cases he : selected = ∅
     · exact Or.inl he
-    obtain ⟨operation, hop⟩ := Finset.nonempty_iff_ne_empty.mpr he
+    obtain ⟨operation, hop⟩ := Finset.ne_empty_iff_nonempty.mp he
     have hs : selected = {operation} := Finset.ext (fun x => by
       simp only [Finset.mem_singleton]
       exact ⟨fun hx => (Finset.card_le_one.mp h) x hx operation hop, fun hx => hx ▸ hop⟩)

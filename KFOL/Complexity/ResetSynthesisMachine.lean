@@ -146,7 +146,7 @@ theorem run_view (d : GuardDescriptor) (root : Fin d.labels.length)
       unfold advance
       rw [choose_view]
       rw [Reset.GuardTable.greedyOrder]
-      split <;> simp [List.map_append]
+      split <;> simp [*]
   simpa only [run, contextView, Bitset.length_encode] using h d.labels.length
 
 

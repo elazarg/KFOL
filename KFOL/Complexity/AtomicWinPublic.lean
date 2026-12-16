@@ -3,7 +3,7 @@ module
 public import KFOL.Algebra.AtomicDecision
 public import KFOL.Complexity.AtomicWinWordVerifier
 public import KFOL.Complexity.FullPublicReduction
-public import Complexity.Computability.Complexity.Classes.P
+public import CslibFrontier.Computability.Complexity.Classes.P
 
 /-! # Deterministic atomic possible-win checking without role switches -/
 

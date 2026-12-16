@@ -1,8 +1,8 @@
 module
 
 public import KFOL.Complexity.ResetUnionReduction
-public import Complexity.Computability.Complexity.Problems.ThreeSAT
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
+public import CslibFrontier.Computability.Complexity.Problems.ThreeSAT
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
 
 /-! # Exact source syntax and source-class bridge for reset/union hardness -/
 

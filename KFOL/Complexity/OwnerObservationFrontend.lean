@@ -86,7 +86,7 @@ theorem equality_language_mem_P (three : Fin 3 ↪ Role) (owners : Finset Role)
   obtain ⟨owner,hallowed⟩ : ∃ owner : Role, ∀ r ∈ owners, r = owner := by
     by_cases empty : owners = ∅
     · exact ⟨three 0,by simp [empty]⟩
-    · obtain ⟨owner,hm⟩ := Finset.nonempty_iff_ne_empty.mpr empty
+    · obtain ⟨owner,hm⟩ := Finset.ne_empty_iff_nonempty.mp empty
       exact ⟨owner,fun r hr => Finset.card_le_one.mp small r hr owner hm⟩
   obtain ⟨observer,hne⟩ : ∃ observer : Role, observer ≠ owner := by
     by_cases he : owner = three 0

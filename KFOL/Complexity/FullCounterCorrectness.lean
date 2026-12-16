@@ -1,6 +1,6 @@
 module
 public import KFOL.Complexity.FullCounterVerifier
-public import Complexity.Computability.Complexity.Classes.NP
+public import CslibFrontier.Computability.Complexity.Classes.NP
 public import KFOL.Algebra.PairTests
 public import KFOL.Complexity.FullCertificateSize
 public import Mathlib.Data.Nat.Size

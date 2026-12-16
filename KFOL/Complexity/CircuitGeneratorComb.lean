@@ -2,7 +2,7 @@ module
 
 public import KFOL.Complexity.CircuitGeneratorRecords
 public import KFOL.Reductions.Circuits.Builder
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Binary
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Binary
 
 /-! Static cache positions for right combs, with exact transport of the original shared builder and native polynomial runtime. -/
 
@@ -71,7 +71,7 @@ noncomputable abbrev combEncoding := encPair (encList encNat) (encPair encNat en
     (fun p : List ℕ × (ℕ × ℕ) => combNodes p.1 p.2.1 p.2.2)
     combEncoding gatesEncoding := by
   have hr := (fst (encList encNat) (encPair encNat encNat)).listReverseWithInput
-  have hz := (ComputableInPolyTime.of_tidy (ComputableTidilyInPolyTime.zipIdx encNat)).comp hr
+  have hz := (ComputableInPolyTime.zipIdx encNat).comp hr
   have hoff : ComputableInPolyTime
       (fun p : (List ℕ × (ℕ × ℕ)) × (ℕ × ℕ) => p.1.2.2)
       (encPair combEncoding (encPair encNat encUnary)) encNat := by fun_prop

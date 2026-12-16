@@ -3,7 +3,7 @@ module
 public import KFOL.Complexity.CircuitCodec
 public import KFOL.Complexity.CircuitEvaluator
 public import KFOL.Reductions.Circuits
-public import Complexity.Computability.Complexity.Classes.NP
+public import CslibFrontier.Computability.Complexity.Classes.NP
 
 /-! Native finite-algebra countervaluation verifier for original cached graphs. -/
 
