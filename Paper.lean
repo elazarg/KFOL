@@ -406,6 +406,16 @@ theorem owner_seven_equation_basis (three : Fin 3 ↪ Role) (a k : Role) (hka : 
       Equational.IsBasis (WinnerSet Role) T → Equational.HasVariableBound T n → 5 ≤ n :=
   Results.Algebra.owner_seven_equation_basis three a k hka
 
+/-- The minimum number of identities, allowing more variables. -/
+theorem owner_two_equation_basis (three : Fin 3 ↪ Role) (a k : Role) (hka : k ≠ a) :
+    letI := Owner.oneOwnerStructure a
+    Owner.FiniteBasis.Two.theory.ncard = 2 ∧
+    Equational.HasVariableBound Owner.FiniteBasis.Two.theory 24 ∧
+    Equational.IsBasis (WinnerSet Role) Owner.FiniteBasis.Two.theory ∧
+    ∀ T : Equational.Theory (Owner.Symbol Unit), Equational.IsBasis (WinnerSet Role) T →
+      ∃ e ∈ T, ∃ d ∈ T, e ≠ d :=
+  Results.Algebra.owner_two_equation_basis three a k hka
+
 theorem joint_owner_observation_failure (a b c : Role) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
     ∃ s t : Owner.Term Role (Fin 4), s.OwnersIn (fun r => r = a ∨ r = b) ∧
       t.OwnersIn (fun r => r = a ∨ r = b) ∧

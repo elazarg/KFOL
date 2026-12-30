@@ -5,6 +5,7 @@ public import KFOL.Results.Certificates
 public import KFOL.Algebra.FullBasis.NonfiniteBasis
 public import KFOL.Owner.FourVariableObstruction
 public import KFOL.Owner.Basis.Exchange
+public import KFOL.Owner.Basis.Minimum
 public import KFOL.Owner.Basis.Nine
 public import KFOL.Owner.Basis.Seven
 public import KFOL.Core.Cuts
@@ -578,6 +579,19 @@ theorem owner_seven_equation_basis (three : Fin 3 ↪ Role) (a k : Role) (hka : 
   ⟨Owner.FiniteBasis.Seven.theory_ncard, Owner.FiniteBasis.Seven.variable_bound,
     Owner.FiniteBasis.Seven.isBasis_winnerSet three a k hka,
     Owner.FourVariableObstruction.variableBound_ge_five_winnerSet three a k hka⟩
+
+/-- Two identities suffice if the number of variables is unrestricted.
+Every basis contains two distinct identities. -/
+theorem owner_two_equation_basis (three : Fin 3 ↪ Role) (a k : Role) (hka : k ≠ a) :
+    letI := Owner.oneOwnerStructure a
+    Owner.FiniteBasis.Two.theory.ncard = 2 ∧
+    Equational.HasVariableBound Owner.FiniteBasis.Two.theory 24 ∧
+    Equational.IsBasis (WinnerSet Role) Owner.FiniteBasis.Two.theory ∧
+    ∀ T : Equational.Theory (Owner.Symbol Unit), Equational.IsBasis (WinnerSet Role) T →
+      ∃ e ∈ T, ∃ d ∈ T, e ≠ d :=
+  ⟨Owner.FiniteBasis.Two.theory_ncard, Owner.FiniteBasis.Two.variable_bound,
+    Owner.FiniteBasis.Two.isBasis_winnerSet three a k hka,
+    fun _ => Owner.FiniteBasis.Two.two_members_winnerSet three a k hka⟩
 
 /-- The six-element witness satisfies the entire four-variable theory and
 fails a valid five-variable action law. -/
