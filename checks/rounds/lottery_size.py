@@ -1,7 +1,7 @@
-"""Exact arithmetic checks for the two lottery size propositions."""
+"""Exact checks of the vertex bound and the Fibonacci denominator growth."""
 from fractions import Fraction as F
 from itertools import product
-from math import ceil, gcd, lcm, prod
+from math import ceil, gcd, prod
 
 
 def stage(table):
@@ -31,37 +31,48 @@ def check_vertex(m):
         if mix is None:
             continue
         count += 1
-        for w, share in enumerate(outcome(table, *mix)):
+        law = outcome(table, *mix)
+        for w, share in enumerate(law):
             # Minimum child costs consistent with the inductive bound.
-            n = 1 + sum(ceil(1/(1-law[w]))-1 for law in table if law[w] != 1)
+            n = 1 + sum(ceil(1/(1-cell[w]))-1 for cell in table if cell[w] != 1)
             assert (1-share)*(n+1) >= 1
+        # Each active payoff has its own determinant bound.
+        for w in (0, 1):
+            a, b, c, d = (cell[w] for cell in table)
+            assert law[w] == (a*d-b*c)/(a-b-c+d)
+            assert law[w].denominator <= 2*prod(cell[w].denominator for cell in table)
+        assert law[0].denominator*law[1].denominator % law[2].denominator == 0
     print(f"{len(grid)**4} tables, {count} without pure equilibria.")
     assert count > 0
 
 
 def check_digits(steps):
-    a, b, c = F(1, 64), F(1, 64), F(62, 64)
-    nodes = 0
+    a, b, c = F(1, 2), F(0), F(1, 2)
+    fib = [0, 1]
+    for _ in range(steps+5):
+        fib.append(fib[-1]+fib[-2])
     for step in range(1, steps+1):
         P, Q = a.denominator, b.denominator
-        Y = 2*Q-b.numerator
-        divisors = {k: gcd(P+k*a.numerator, Y) for k in range(1, 5)}
-        assert prod(divisors.values()) <= 12*Y
-        # Prefer larger k on ties to exercise nontrivial bottom-right cells.
-        k = min(divisors, key=lambda i: (divisors[i], -i))
-        nodes += k
-        X = P+k*a.numerator
+        A, B = a.numerator, b.numerator
+        X, Y = P+A, 2*Q-B
+        assert P % Q == 0 and gcd(X, Y) == 1
         side = F(0), F(1), F(0)
-        table = ((a, b, c), side, side, (F(1, k), F(0), 1-F(1, k)))
+        table = ((a, b, c), side, side, (F(1), F(0), F(0)))
         x, y, z = outcome(table, *stage(table))
-        assert x == a/(1+k*a) and y == 1/(2-b)
+        assert x == a/(1+a) and y == 1/(2-b)
         assert x.denominator == X and y.denominator == Y
-        assert z.denominator*divisors[k] >= lcm(X, Y)
-        assert z.denominator**2*12 >= P**2*Q
+        assert z.numerator == P*(Q-B)-A*Q and z.denominator == X*Y
         a, b, c = z, x, y
-        assert a >= F(1, 8) and b >= F(1, 68) and c >= F(1, 2)
+        assert a >= F(1, 8) and b >= F(1, 9) and c >= F(1, 2)
+        next_x = a.denominator+a.numerator
+        next_y = 2*b.denominator-b.numerator
+        assert next_y == 2*P+A and next_x == P*Q+next_y*(Q-B)
+        assert gcd(next_x, next_y) == 1
+        nodes = step+1
+        assert 2**fib[nodes] <= a.denominator <= 2**(fib[nodes+4]-3)
+        assert a.denominator*max(X, Y) <= 2**(fib[nodes+5]-5)
         if step % 4 == 0:
-            print(f"Step {step}, {nodes} added simultaneous nodes,"
+            print(f"Step {step}, {nodes} simultaneous nodes including the seed,"
                   f" first denominator has {a.denominator.bit_length()} bits.")
 
 

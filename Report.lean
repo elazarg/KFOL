@@ -9,6 +9,12 @@ public import KFOL.Rounds.Filtering.Witness
 public import KFOL.Rounds.Filtering.Face
 public import KFOL.Rounds.Filtering.TwoLaws
 public import KFOL.Rounds.Predicates.Converse
+public import KFOL.Rounds.Size.Reconstruction
+public import KFOL.Rounds.Size.Vertex
+public import KFOL.Rounds.Size.GridLower
+public import KFOL.Rounds.Size.DigitBounds
+public import KFOL.Rounds.Size.FibonacciLower
+public import KFOL.Rounds.Size.FibonacciUpper
 public import KFOL.Rounds.Packing
 public import KFOL.Rounds.Public.Simplex
 public import KFOL.Definitions.PaperGames
@@ -1846,6 +1852,94 @@ theorem disclosed_projected_questions {R H : Type u} [Fintype R] [Fintype H] [De
     ∃ S : (H × R → ℝ) → Prop, Projected S ∧ ∀ (G : H → Rounds.Game R) (order : ExplicitOrder R),
       F G ↔ ∃ q : H → PMF R, (∀ h, q h ∈ (G h).sequentialValues order) ∧ S (coordinates q) :=
   expressible_iff K o F
+
+section LotterySize
+
+open Rounds.Game Rounds.Game.PairGate Rounds.Game.Size
+open GameTheory.Math.Probability GameTheory.Languages.Bridges.FOSGToEFG
+variable {R : Type u} [Fintype R] [DecidableEq R] {i j w : R} {m a : ℕ}
+
+/-- Short trees realize rational lotteries away from the vertices, with a reciprocal surcharge near a vertex. -/
+theorem disclosed_rational_lottery (order : ExplicitOrder R) (K : 0 < Fintype.card R) :
+    ∃ C : ℕ, ∀ (q h : ℕ) (p : R → ℝ) (w : R), 0 < q → q ≤ 4^h →
+      (∀ x, OnGrid q (p x)) → (∀ i, 0 ≤ p i) → ∑ x, p x = 1 →
+      (∀ i, p i ≤ p w) → p w < 1 →
+      Forces order (C*(h+1) + 4*⌊1/(1-p w)⌋₊) p :=
+  Rounds.Game.Size.Vertex.rational order K
+
+/-- Exact number of pairs needed to force a share of n/(n+1). -/
+theorem disclosed_vertex_cost (order : ExplicitOrder R) {i w : R} (iw : i ≠ w) (n : ℕ) :
+    IsLeast {m : ℕ | ∃ G : Rounds.Game R, small G ∧ pairs G = m ∧
+      ∀ p ∈ G.sequentialValues order, weights p w = 1-1/((n:ℝ)+1)} n :=
+  Rounds.Game.Size.vertex_cost order iw n
+
+/-- One point in a grid slice needs both the counting and the vertex costs. -/
+theorem disclosed_grid_lower (order : ExplicitOrder R)
+    (ij : i ≠ j) (iw : i ≠ w) (jw : j ≠ w) (pa : 0 < a) (le : 2*a ≤ m)
+    (n : ℕ) (many :
+      (Fintype.card R + Fintype.card R * Fintype.card R + 1)^(4*n+1) < a+1) :
+    ∃ p : PMF R, (∀ x, OnGrid m (weights p x)) ∧ (∀ x, weights p x ≤ weights p w) ∧
+      weights p w = 1-(a:ℝ)/m ∧ ∀ G : Rounds.Game R, small G → G.sequentialValues order = {p} →
+        n < pairs G ∧ m ≤ a*(pairs G+1) :=
+  Rounds.Game.Size.grid_lower order ij iw jw pa le n many
+
+/-- Short one-use experiments for small-slack coordinate thresholds. -/
+theorem disclosed_short_threshold (order : ExplicitOrder R) (K : 3 ≤ Fintype.card R) :
+    ∃ C : ℕ, ∀ (q h : ℕ) (t : R → ℝ) (o : R), 0 < q → q ≤ 4^h →
+      (∀ x, OnGrid q (t x)) → (∀ x, 0 ≤ t x) → ∑ x, t x ≤ 1 →
+      (∃ x, 2*(1-∑ y, t y) < t x) → Tests order o t (C*(h+1)) :=
+  Rounds.Game.Size.short_threshold order K
+
+/-- A rational law can be tested with logarithmic cost, even near a vertex. -/
+theorem disclosed_short_membership (order : ExplicitOrder R) (K : 3 ≤ Fintype.card R) :
+    ∃ C : ℕ, ∀ (q h : ℕ) (p : PMF R) (o : R), 0 < q → q ≤ 4^h →
+      (∀ x, OnGrid q (weights p x)) →
+      ∃ E : Rounds.Game R → Rounds.Game R, Experiment E ∧ (∀ x, nodes (E (.leaf x)) ≤ C*(h+1)) ∧
+        ∀ G, o ∈ possibleWinners ((E G).sequentialValues order) ↔ p ∈ G.sequentialValues order :=
+  Rounds.Game.Size.short_membership order K
+
+/-- Reconstruction by short one-use experiments, with equal-slack estimates. -/
+theorem disclosed_reconstruct (order : ExplicitOrder R) (K : 3 ≤ Fintype.card R) :
+    ∃ C : ℕ, ∀ (n D h : ℕ) (o : R), n + Fintype.card R = D+1 →
+      2*(Fintype.card R-1)*Fintype.card R < n → D ≤ 4^h →
+      ∃ (E : Sym R n → Rounds.Game R → Rounds.Game R) (q : Sym R n → PMF R),
+        (∀ s, Experiment (E s)) ∧
+        (∀ s x, nodes (E s (.leaf x)) ≤ C*(h+1)) ∧
+        (∀ s i, weights (q s) i =
+          Allocation.floor s D i + slack (Allocation.floor s D) / Fintype.card R) ∧
+        ∀ G : Rounds.Game R, Precision.Tracks (Allocation.error (Fintype.card R) D)
+          (G.sequentialValues order) (q '' {s | Precision.yes order o (E s) G}) :=
+  Rounds.Game.Size.reconstruct order K
+
+/-- A common denominator bound for any forced law. -/
+theorem disclosed_forced_denominator (order : ExplicitOrder R) {G : Rounds.Game R} {p : PMF R} (hg : small G)
+    (unique : G.sequentialValues order = {p}) :
+    ∃ d : ℕ, 0 < d ∧ d ≤ 2^(digitBound R (pairs G)) ∧ ∀ i, OnGrid d (weights p i) :=
+  Rounds.Game.Size.forced_denominator order hg unique
+
+/-- Consecutive Fibonacci numbers give linearly many bits using two players. -/
+theorem disclosed_two_digit_lower (ij : i ≠ j) (n : ℕ) :
+    ∃ G : Rounds.Game R, ∃ p, small G ∧ pairs G = n ∧ nodes G = 4*n+1 ∧
+      (∀ order : ExplicitOrder R, G.sequentialValues order = {p}) ∧
+      Lowest (weights p i) (Nat.fib (n+2)) ∧ 2^(n/2) ≤ Nat.fib (n+2) :=
+  Rounds.Game.Size.two_digit_lower ij n
+
+/-- Three players suffice for a Fibonacci number of bits. -/
+theorem disclosed_three_digit_lower (ij : i ≠ j) (iw : i ≠ w) (jw : j ≠ w) (n : ℕ) (np : 0 < n) :
+    ∃ G : Rounds.Game R, ∃ p D, small G ∧ pairs G = n ∧ nodes G = 4*n+1 ∧
+      (∀ order : ExplicitOrder R, G.sequentialValues order = {p}) ∧
+      Lowest (weights p i) D ∧ 2^Nat.fib n ≤ D ∧
+      (2 ≤ n → 1/9 ≤ weights p i ∧ 1/9 ≤ weights p j ∧ 1/9 ≤ weights p w) ∧
+      ∀ k, k ≠ i → k ≠ j → k ≠ w → weights p k = 0 :=
+  Rounds.Game.Size.three_digit_lower ij iw jw n np
+
+/-- Matching exponential rate for at most three players. -/
+theorem disclosed_three_forced_denominator (order : ExplicitOrder R) {G : Rounds.Game R} {p : PMF R}
+    (card : Fintype.card R ≤ 3) (hg : small G) (unique : G.sequentialValues order = {p}) :
+    ∃ d : ℕ, 0 < d ∧ d ≤ 2^(Nat.fib (pairs G+4)-3) ∧ ∀ i, OnGrid d (weights p i) :=
+  Rounds.Game.Size.three_forced_denominator order card hg unique
+
+end LotterySize
 
 end KFOL.Report
 

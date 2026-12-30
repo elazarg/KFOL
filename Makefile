@@ -22,6 +22,7 @@ check-examples:
 	@$(PYTHON) -c 'import sys; sys.exit(0 if __debug__ else "Checks need Python assertions enabled")'
 	@set -e; for script in checks/algebra/guarded_basis.py \
 		checks/rounds/observations.py checks/rounds/missing_point.py \
+		checks/rounds/hexagons.py checks/rounds/four_digits.py \
 		checks/rounds/lottery_size.py checks/rounds/comparison.py \
 		checks/rounds/predicates.py checks/rounds/realization.py \
 		checks/rounds/noise.py checks/rounds/private_state.py; do \
