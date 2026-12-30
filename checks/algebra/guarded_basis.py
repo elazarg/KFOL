@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check guarded choice and independence at widths five and six.
+"""Check the seven equations for one guarded owner and their independence.
 
 Run with Python 3.9 or later. A and B are atoms, N their union, and
 P its extension by an outside winner. Strings denote tuples in powers
@@ -12,7 +12,7 @@ from itertools import product
 
 
 def laws(f, h, r, a, b, u, v):
-    """Evaluate (B1) through (B9), with v playing c in (B9)."""
+    """Evaluate (B1) through (B7), with v playing c in (B7)."""
     def join(x, y):
         return f(f(x, r), f(y, r))
 
@@ -21,14 +21,12 @@ def laws(f, h, r, a, b, u, v):
 
     return (
         f(r, r) == r,
-        h(r, a, b) == h(r, b, a),
         h(r, a, a) == f(a, r),
-        h(r, f(u, a), f(v, b)) == join(h(r, f(u, a), b), h(r, a, f(v, b))),
+        h(r, f(u, a), f(v, b)) == join(h(r, b, f(u, a)), h(r, f(v, b), a)),
         f(h(a, u, b), r) == f(f(h(r, u, b), a), r),
         action(join(u, v)) == join(action(u), action(v)),
         h(r, f(u, r), b) == f(b, h(r, u, b)),
-        h(r, h(a, u, b), b) == action(u),
-        h(r, action(u), v) == h(r, v, h(r, h(a, u, v), b)),
+        h(r, h(r, h(a, u, b), b), v) == h(r, h(r, h(a, u, v), b), v),
     )
 
 
@@ -48,21 +46,15 @@ def powers(number):
     """Build a modified power. The last two coordinates store index and level."""
     square = ["NN", "NP", "PN", "PP"]
     base = square + ["AP", "PA"]
-    if number in (2, 5, 7):
+    if number in (3, 4, 6):
         carrier, r, p, q = base, "NN", "AP", "PA"
-    elif number == 4:
-        carrier = [x + "P" for x in base] + ["APN", "PAN"]
-        r, p, q = "NNP", "APN", "PAN"
-    elif number == 6:
+    elif number == 5:
         carrier = ["B" + x for x in square] + ["NAP", "PAP", "BPA"]
         r, p, q = "BNN", "NAP", "BPA"
-    elif number == 8:
-        carrier = [x + "P" for x in base] + ["NNN", "ANP"]
-        r, p, q = "NNN", "ANP", "PAP"
     else:
         raise ValueError(number)
-    indices = range(2 if number in (4, 5) else 1)
-    levels = range(2 if number in (5, 6) else 1)
+    indices = range(2 if number == 4 else 1)
+    levels = range(2 if number in (4, 5) else 1)
     values = [(x, 0, 0) for x in carrier if x != r]
     values += [(r, i, j) for i in indices for j in levels]
 
@@ -77,19 +69,15 @@ def powers(number):
         pair = {y[0], z[0]}
         target = "".join(map(guarded, root, y[0], z[0]))
         if root in square:
-            if number == 2 and (y[0], z[0]) == (p, q):
+            if number == 3 and (y[0], z[0]) == (p, q):
                 return ("P" + root[1], 0, 0)
-            if number == 7 and pair == {p, q}:
+            if number == 6 and pair == {p, q}:
                 return ("P" + root[1], 0, 0)
         if root == r:
             if number == 4 and pair == {p, q}:
-                return (r, 1 - i, 0)
-            if number == 5 and pair == {p, q}:
                 return (r, i, max(i, j))
-            if number == 6 and pair == {"PAP", q}:
+            if number == 5 and pair == {"PAP", q}:
                 return (r, 0, 1)
-            if number == 8 and pair == {p, q}:
-                return (r, 0, 0)
         if target == r:
             return (r, i, max(j, y[2], z[2]))
         return (target, 0, 0)
@@ -118,9 +106,9 @@ def six():
 def example(number):
     if number == 1:
         return range(2), lambda x, y: 0, lambda x, y, z: 0
-    if number == 3:
+    if number == 2:
         return range(2), max, lambda x, y, z: 1
-    if number == 9:
+    if number == 7:
         return six()
     return powers(number)
 
@@ -153,34 +141,14 @@ def check(name, model, omitted=None):
     return count
 
 
-def check_exchange(number):
-    """Replace (B8) and (B9) by exchange with an arbitrary middle root."""
-    values, f, h = example(number)
-    f, h = cache(f), cache(h)
-    witness = None
-    for r, b, a, d, c, u in product(values, repeat=6):
-        left = h(r, h(a, h(c, u, b), d), b)
-        right = h(r, h(a, f(u, c), d), b)
-        if left != right:
-            if number != 9:
-                raise AssertionError((number, "exchange", r, b, a, d, c, u))
-            if witness is None:
-                witness = (r, b, a, d, c, u)
-    if number == 9 and witness is None:
-        raise AssertionError("Q must fail exchange")
-    return len(values) ** 6
-
-
 def main():
     total = check("F", ("ABNP", reset, guarded))
-    for index in range(1, 10):
+    for index in range(1, 8):
         total += check(f"Model {index}", example(index), index)
     values, f, h = six()
     for e in range(5):
         total += check(f"Q minus {e}", ([x for x in values if x != e], f, h))
     print(f"Checked {total} five-tuples in all.")
-    total = sum(check_exchange(i) for i in (1, 2, 3, 4, 5, 6, 7, 9))
-    print(f"Exchange holds in models 1 to 7 and fails in Q ({total} six-tuples).")
 
 
 if __name__ == "__main__":

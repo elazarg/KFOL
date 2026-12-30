@@ -397,14 +397,14 @@ theorem owner_table_synthesis [DecidableEq Role] [DecidableEq Var] (T : Owner.Gu
   Results.Algebra.owner_table_realization T a k b hka hkb hab positions hcan hlisted realizable
 
 /-- `owner:thm:basis-main`. -/
-theorem owner_nine_equation_basis (three : Fin 3 ↪ Role) (a k : Role) (hka : k ≠ a) :
+theorem owner_seven_equation_basis (three : Fin 3 ↪ Role) (a k : Role) (hka : k ≠ a) :
     letI := Owner.oneOwnerStructure a
-    Owner.FiniteBasis.Nine.theory.ncard = 9 ∧
-    Equational.HasVariableBound Owner.FiniteBasis.Nine.theory 5 ∧
-    Equational.IsBasis (WinnerSet Role) Owner.FiniteBasis.Nine.theory ∧
+    Owner.FiniteBasis.Seven.theory.ncard = 7 ∧
+    Equational.HasVariableBound Owner.FiniteBasis.Seven.theory 5 ∧
+    Equational.IsBasis (WinnerSet Role) Owner.FiniteBasis.Seven.theory ∧
     ∀ (T : Equational.Theory (Owner.Symbol Unit)) n,
       Equational.IsBasis (WinnerSet Role) T → Equational.HasVariableBound T n → 5 ≤ n :=
-  Results.Algebra.owner_nine_equation_basis three a k hka
+  Results.Algebra.owner_seven_equation_basis three a k hka
 
 theorem joint_owner_observation_failure (a b c : Role) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
     ∃ s t : Owner.Term Role (Fin 4), s.OwnersIn (fun r => r = a ∨ r = b) ∧
