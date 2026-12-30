@@ -583,6 +583,16 @@ import all KFOL.Rounds.Coordination
 import all KFOL.Rounds.Correspondence
 import all KFOL.Rounds.DecisionSites
 import all KFOL.Rounds.Disclosure
+import all KFOL.Rounds.Filtering.Coordinates
+import all KFOL.Rounds.Filtering.Face
+import all KFOL.Rounds.Filtering.Family
+import all KFOL.Rounds.Filtering.Filter
+import all KFOL.Rounds.Filtering.Formula
+import all KFOL.Rounds.Filtering.Grid
+import all KFOL.Rounds.Filtering.Identification
+import all KFOL.Rounds.Filtering.Side
+import all KFOL.Rounds.Filtering.Stage
+import all KFOL.Rounds.Filtering.Witness
 import all KFOL.Rounds.FullAbstraction
 import all KFOL.Rounds.InformationFibers
 import all KFOL.Rounds.Observation
@@ -650,6 +660,7 @@ import all KFOL.Rounds.SerialRun.Terminal
 import all KFOL.Rounds.SerializationFinite
 import all KFOL.Rounds.SerializationRecall
 import all KFOL.Rounds.SerializationTrace
+import all KFOL.Rounds.Size.Nodes
 import all KFOL.Rounds.TerminalErasure
 import all KFOL.Rounds.Tree
 import all KFOL.Rounds.TwoPlayers.Endpoints

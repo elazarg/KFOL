@@ -5,6 +5,8 @@ public import KFOL.Results.Algebra
 public import KFOL.Results.Games
 public import KFOL.Rounds.FullAbstraction
 public import KFOL.Rounds.Comparison.Rational
+public import KFOL.Rounds.Filtering.Witness
+public import KFOL.Rounds.Filtering.Face
 public import KFOL.Rounds.Packing
 public import KFOL.Rounds.Public.Simplex
 public import KFOL.Definitions.PaperGames
@@ -1756,6 +1758,56 @@ theorem quadratic_projection_equivalence (order : ExplicitOrder R) (o : R) :
        o ∈ possibleWinners ((C.fill (D.extend (Function.Embedding.inr (α := V))).game).sequentialValues order))) ↔
         P.presented = D.presented :=
   P.padded_equivalence D order o
+
+end
+
+/-! ## Filtered games and independent occurrences -/
+
+section
+open Rounds.Game Rounds.Game.Filtering Rounds.Game.Filtering.Grid
+open GameTheory.Languages.Bridges.FOSGToEFG
+variable {R : Type u} [DecidableEq R] [Fintype R] {n : ℕ}
+variable (order : ExplicitOrder R) {i j k : R} (ij : i ≠ j) (ik : i ≠ k) (jk : j ≠ k)
+
+/-- A list of rational laws on the same support needs only binary pairs and public decisions. -/
+theorem disclosed_finite_face (K : 3 ≤ Fintype.card R) (S : Finset (R → ℚ)) (ne : S.Nonempty)
+    (nonneg : ∀ q ∈ S, ∀ x, 0 ≤ q x) (total : ∀ q ∈ S, ∑ x, q x = 1)
+    (common : ∀ p ∈ S, ∀ q ∈ S, ∀ x, 0 < p x → 0 < q x) :
+    ∃ G : Rounds.Game R, PairGate.small G ∧
+      ∀ w, w ∈ G.sequentialValues order ↔ ∃ q ∈ S, ∀ x, weights w x = (q x : ℝ) :=
+  in_face order K S ne nonneg total common
+
+include ij ik jk
+
+/-- All winner shares, including those of players who do not coordinate. -/
+theorem disclosed_subset_sums (S : Finset (Sym R n)) (w : PMF R) :
+    w ∈ (original order i j k S).sequentialValues order ↔
+      ∃ T ⊆ S, weights w = formula i j k (law order i j) T :=
+  (original_represents order ij ik jk S).formula_iff ik jk (positive order ij) w
+
+/-- Filtering removes all mixed selections without disturbing any single ticket. -/
+theorem disclosed_filtered_values (S : Finset (Sym R n)) :
+    (family order i j k S).sequentialValues order =
+      insert (fallback order i k n).law (law order i j '' (S : Set (Sym R n))) :=
+  family_values order ij ik jk S
+
+/-- A sufficiently accurate common reconstruction forces equal sets of grid points. -/
+theorem disclosed_filtered_identification {ε : ℝ} {S T : Finset (Sym R n)} {B : Set (PMF R)}
+    (fine : 2 * ε < 1 / (3 * (n : ℝ) + 4))
+    (hs : Precision.Tracks ε ((family order i j k S).sequentialValues order) B)
+    (ht : Precision.Tracks ε ((family order i j k T).sequentialValues order) B) : S = T :=
+  tracks_unique order ij ik jk fine hs ht
+
+/-- At most one selected ticket per occurrence suffices even off the equilibrium path. -/
+theorem disclosed_witness_bound (C : Context R) (o : R) {S : Finset (Sym R n)}
+    (h : yes order i j k C o S) :
+    ∃ T ⊆ S, T.card ≤ occurrences C ∧ yes order i j k C o T :=
+  yes_witness order ij ik jk C o h
+
+/-- Deleting one ticket can change the answer for at most this many tickets. -/
+theorem disclosed_deletions (C : Context R) (o : R) (S : Finset (Sym R n)) :
+    (critical order i j k C o S).card ≤ occurrences C :=
+  critical_card_le order ij ik jk C o S
 
 end
 
