@@ -22,7 +22,7 @@ place to read a result.
 | Manuscript | Question | Main result |
 | --- | --- | --- |
 | `observation.tex` | What can one player observe? | Inclusion, tests of relations on several distributions, realization by one round and the cost of doing so |
-| `lists.tex` | Which finite sets can pairs realize? | Sharp menu bounds, a test for the boundary of a triangle and growth of the number of forced interior laws |
+| `lists.tex` | Which finite sets can pairs realize? | Sharp menu bounds, minimal lists for three fair draws, boundary lists and growth of the number of forced interior laws |
 | `measurement.tex` | What does it cost to learn the set? | Tree size, sharp three-player precision, and the tradeoff between noise and repeated uses |
 | `bit.tex` | What changes with a second informed player? | A comparison for finite private states and a separating test uniform over priors |
 | `basis.tex` | Can all valid equations follow from finitely many? | A grid obstruction for the core and all intermediate signatures through the full one |
@@ -112,19 +112,34 @@ entire set. How many other laws must be admitted? Four with two
 actions per player, three with at most three actions and two with
 four or more. Adding actions can eliminate equilibria. The
 [exact checker](checks/rounds/finite_laws.py) enumerates the
-equilibria of all three constructions. At the other extreme, even
-a three-player binary tree can give an extremal share of algebraic
-degree exponential in its size.
+equilibria of all three constructions.
+
+For binary pairs we can decide whether all three draws can be offered
+within any finite list of permitted rational laws. The
+[test](checks/rounds/offers.py) tries pairs of entries and uses a
+constant number of membership queries per trial. All inclusion-minimal
+solutions have seven or eight laws. The seven-law solutions form a
+one-parameter family. The two extra edge points lie symmetrically
+about one midpoint, and the two interior points are on the symmetry
+axis. There are also eight-law solutions that need every entry.
+
+Even a three-player binary tree can give an extremal share of
+algebraic degree exponential in its size.
 
 The menu hierarchy continues. Prescribe n₁ ≥ n₂ ≥ n₃ ≥ 2 distinct
 points on the three open edges. A finite set containing them requires
 menus of at least n₂ and n₃ actions at the first nontrivial round.
 Those menu bounds can be attained. The two smaller edges force at
 least (2n₂−3)(2n₃−3) interior laws. When all three counts equal m,
-the least possible number of interior laws lies between 2^Ω(m^{1/3})
-and 2^O(m). Every selection of row and column laws on a forced
-subtable matters. A sequence of small blocks can give a different
-equilibrium payoff for each setting of many independent binary choices.
+the least possible number of interior laws lies between
+$2^{\Omega(\sqrt{m/\log m})}$ and $(m+1)(1+\sqrt{8})^{2m}$.
+Every selection of row and column laws on a forced subtable matters.
+The lower bound combines choices on different scales. Each swap
+changes an equilibrium payoff. We vary the lengths of the blocks
+to give many changes distinct powers of two after a rational linear
+map. In a signed sum of changes with distinct exponents, the lowest
+power cannot cancel. The [example](checks/rounds/boundary.py) gives
+512 different interior laws from nine independent swaps.
 
 For lists on the boundary the binary case has an exact test. With
 no vertices the list must omit at least one edge midpoint, and
@@ -133,6 +148,13 @@ permits an additional family, illustrated by the [boundary
 checker](checks/rounds/boundary.py). It also tests a construction
 for lists with at most one zero in a given coordinate, possibly
 including interior points.
+
+There is also a polynomial certificate for exact binary realization
+of rational lists without a vertex that omit at least one midpoint.
+It extends to lists with a vertex apart from one configuration of
+the incident edges. In the proof the two side cells of a table
+may hide laws outside the requested list. Replacing one entry at a
+time recovers enough shares to leave only linear constraints.
 
 ### What does it cost to decide?
 

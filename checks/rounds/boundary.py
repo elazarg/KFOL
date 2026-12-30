@@ -225,9 +225,100 @@ def check_interiors():
     print(f"Separated intervals: {len(block)} different first shares on {n} rows in each case.")
 
 
+def order_two(x):
+    """Exponent of 2 in a nonzero rational (sign is immaterial)."""
+    x = F(x)
+    assert x
+    def lowbit(n):
+        return (n & -n).bit_length() - 1
+    return lowbit(x.numerator) - lowbit(x.denominator)
+
+
+def check_scales():
+    """A case where all three groups have coinciding orders before padding."""
+    groups = n = 3
+    jumps = [2**(2*n*(groups-1-g)) for g in range(groups)]
+
+    def lengths(z):
+        return [2*n + int((g+1)*z) - int(g*z) for g in range(groups)]
+
+    def orders(sizes):
+        return [order_two(jumps[g])-2*j-sum(sizes[g+1:])
+                for g in range(groups) for j in range(1, n+1)]
+
+    assert len(set(orders(lengths(0)))) == n
+    sizes = lengths(n)
+    powers = orders(sizes)
+    assert len(set(powers)) == groups*n
+    size = 3*sum(sizes)
+    # Explicitly construct the entire matrix, including every off-block entry.
+    matrix = [[0]*size for _ in range(size)]
+    rows, columns, weights = [], [], []
+    for g, length in enumerate(sizes):
+        start = len(rows)
+        m = 3*length
+        scale = 10**(12*(g+1))
+        # Each swapped pair has the same gap within this group.
+        rows.extend(F(scale + (100*(i//6) + i%3*2 + i//3%2)*jumps[g])
+                    for i in range(m))
+        columns.extend(F(scale + m-i) for i in range(m))
+        for i in range(m):
+            row = matrix[start+i]
+            row[:start] = [1]*start
+            for j in range(m):
+                row[start+j] = int((i//3 == j//3 and i != j) or (i%3 == 0 and j == i+4))
+        w = inverse_blocks([F(1)]*m, transpose=True)
+        assert order_two(sum(w)-1) == -length
+        weights.append(w)
+
+    def solve(u, transpose=False):
+        result = []
+        for w in weights:
+            start = len(result)
+            carry = sum(result)
+            rhs = [a-carry for a in u[start:start+len(w)]]
+            if transpose:
+                z = sum(inverse_blocks(rhs, True))/(sum(w)-1)
+                rhs = [z-a for a in rhs]
+            block = inverse_blocks(rhs, transpose)
+            assert min(block) > 0
+            result.extend(block)
+        return result
+
+    x = solve(columns, True)
+    assert [sum(y for y, b in zip(x, col) if not b) for col in zip(*matrix)] == columns
+    y = solve(rows)
+    changes = []
+    for g in range(groups):
+        for j in range(n):
+            trial = rows.copy()
+            i = 3*sum(sizes[:g]) + 6*j
+            trial[i], trial[i+3] = trial[i+3], trial[i]
+            y1 = solve(trial)
+            assert [sum(v for b, v in zip(row, y1) if b) for row in matrix] == trial
+            changes.append(sum(y1)-sum(y))
+    assert [order_two(delta) for delta in changes] == powers
+    totals = {sum(y)}
+    for change in changes:
+        totals |= {value+change for value in totals}
+    assert len(totals) == 2**(n*groups)
+    # Verify positivity and additivity again for every simultaneous choice.
+    for bits in product((False, True), repeat=groups*n):
+        trial = rows.copy()
+        for t, swap in enumerate(bits):
+            g, j = divmod(t, n)
+            i = 3*sum(sizes[:g]) + 6*j
+            if swap:
+                trial[i], trial[i+3] = trial[i+3], trial[i]
+        assert sum(solve(trial)) == sum(y) + sum(v for v, b in zip(changes, bits) if b)
+    print(f"Three scales on {size} rows: {n} orders before padding, "
+          f"{groups*n} after, {len(totals)} distinct interior laws.")
+
+
 if __name__ == "__main__":
     check_levels()
     check_boundary()
     check_menus(2)
     check_menus(3)
     check_interiors()
+    check_scales()
