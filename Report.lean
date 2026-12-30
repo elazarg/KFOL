@@ -10,7 +10,8 @@ public import KFOL.Rounds.Comparison.Rational
 public import KFOL.Rounds.Filtering.Witness
 public import KFOL.Rounds.Filtering.Face
 public import KFOL.Rounds.Filtering.TwoLaws
-public import KFOL.Rounds.Filtering.Segments
+public import KFOL.Rounds.Filtering.RationalVertex
+public import KFOL.Rounds.Filtering.WholeEdge
 public import KFOL.Rounds.Filtering.FiniteLists
 public import KFOL.Rounds.Predicates.Converse
 public import KFOL.Rounds.Size.Reconstruction
@@ -1833,6 +1834,22 @@ theorem disclosed_finite_positive (K : 3 ≤ Fintype.card R) {S : Set (PMF R)} {
     (positive : ∀ p ∈ S, 0 < weights p r) :
     ∃ G : Rounds.Game R, PairGate.small G ∧ G.sequentialValues order = S :=
   finite_common_positive order K finite ne rat positive
+
+/-- A pair game has a rational law, chosen to be a vertex only when forced. -/
+theorem disclosed_rational_witness (K : 2 ≤ Fintype.card R) {G : Rounds.Game R}
+    (two : Vertices.TwoActive G) :
+    ∃ p ∈ G.sequentialValues order, RationalLaw p ∧
+      ∀ w, p = PMF.pure w → G.sequentialValues order = {PMF.pure w} :=
+  Vertices.rational_witness order K two
+
+/-- Both endpoints of an edge force that entire edge if no one else can win. -/
+theorem disclosed_whole_edge {G : Rounds.Game R} {w z : R}
+    (two : Vertices.TwoActive G) (wz : w ≠ z)
+    (first : PMF.pure w ∈ G.sequentialValues order)
+    (second : PMF.pure z ∈ G.sequentialValues order)
+    (edge : G.sequentialValues order ⊆ Public.segment (PMF.pure w) (PMF.pure z)) :
+    G.sequentialValues order = Public.segment (PMF.pure w) (PMF.pure z) :=
+  Vertices.whole_edge order two wz first second edge
 
 /-- If every law is a vertex, two active players per round force a unique law. -/
 theorem disclosed_vertex_rigidity (K : 2 ≤ Fintype.card R) {G : Rounds.Game R}

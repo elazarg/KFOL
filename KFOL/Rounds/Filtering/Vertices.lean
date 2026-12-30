@@ -35,7 +35,9 @@ variable [DecidableEq R] [Fintype R]
 variable {p q : Cell s → PMF R} {μ ν : Plan s}
 variable {A : Cell s → Set (PMF R)}
 
-private theorem pinned (pair : Pair s i j) (only : Only p) :
+/-- A table with only vertex outcomes has a collection of cells
+whose common winner remains certain under arbitrary changes elsewhere. -/
+theorem pinned (pair : Pair s i j) (only : Only p) :
     ∃ D : Set (Cell s), ∃ w, (∀ c ∈ D, p c = PMF.pure w) ∧
       ∀ q : Cell s → PMF R, (∀ c ∈ D, q c = p c) → ∀ ν, Best q ν → play q ν = PMF.pure w := by
   rcases classify pair only with ⟨a,ha⟩ | ⟨b,hb⟩ | ⟨w,hw⟩

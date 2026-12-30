@@ -51,10 +51,10 @@ theorem StartsSegment.infinite {S : Set (PMF R)} {x : PMF R}
 variable [Fintype R] [DecidableEq R]
 variable {A : Cell s → Set (PMF R)} {p q : Cell s → PMF R} {a b d : Cell s}
 
-theorem Corner.cross (pair : Pair s i j)
+theorem Corner.line (pair : Pair s i j)
     (left : Corner A i j w p a) (right : Corner A j i z q b)
     (di : d i = a i) (dj : d j = b j) :
-    StartsSegment (roundOperator s A) (PMF.pure w) ∨ PMF.pure w ∈ A d := by
+    Public.segment (PMF.pure w) (p d) ⊆ roundOperator s A := by
   let f (c : Cell s) := if c j = b j ∧ c i ≠ a i then q c else p c
   have legal (c) : f c ∈ A c := by
     unfold f; split
@@ -84,11 +84,43 @@ theorem Corner.cross (pair : Pair s i j)
       exact ENNReal.toReal_nonneg
     · intro c ic
       rw [zero c (ic.trans di),ENNReal.toReal_zero]; exact ENNReal.toReal_nonneg
-  by_cases eq : f d = PMF.pure w
-  · exact .inr (eq ▸ legal d)
-  refine .inl ⟨f d,eq,fun t lo hi => ?_⟩
-  rw [← value]
+  rintro _ ⟨t,lo,hi,rfl⟩
+  rw [← value,← keep d di]
   exact along_row pair legal di.symm one two t lo hi
+
+theorem Corner.cross (pair : Pair s i j)
+    (left : Corner A i j w p a) (right : Corner A j i z q b)
+    (di : d i = a i) (dj : d j = b j) :
+    StartsSegment (roundOperator s A) (PMF.pure w) ∨ PMF.pure w ∈ A d := by
+  by_cases eq : p d = PMF.pure w
+  · exact .inr (eq ▸ left.legal d)
+  exact .inl ⟨p d,eq,fun t lo hi => left.line pair right di dj ⟨t,lo,hi,rfl⟩⟩
+
+/-- Away from the winning cell we can change the intersection
+to any law keeping the column player indifferent. -/
+theorem Corner.extend (pair : Pair s i j)
+    (left : Corner A i j w p a) (right : Corner A j i z q b)
+    (di : d i = a i) (dj : d j = b j) (ne : a ≠ d)
+    {u : PMF R} (member : u ∈ A d) (zero : u j = 0) :
+    Public.segment (PMF.pure w) u ⊆ roundOperator s A := by
+  classical
+  let f := Function.update p d u
+  have same (c) (h : c ≠ d) : f c = p c := Function.update_of_ne h _ _
+  have alt : Corner A i j w f a := by
+    refine ⟨?_,(same a ne).trans left.win,?_,?_⟩
+    · intro c
+      by_cases eq : c = d
+      · subst c; simpa [f] using member
+      rw [same c eq]; exact left.legal c
+    · intro c row
+      by_cases eq : c = d
+      · subst c; simpa [f] using zero
+      rw [same c eq]; exact left.zero c row
+    · intro c col
+      have diff : c ≠ d := fun e => ne (pair.cell_eq di.symm (e ▸ col : d j = a j).symm)
+      rw [same c diff,same a ne]
+      exact left.optimal c col
+  simpa [f] using alt.line pair right di dj
 
 /-- Leave the intersection free. All unilateral departures from that
 cell award zero to the deviator. -/

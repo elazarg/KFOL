@@ -100,8 +100,16 @@ rational point. Replacing an n-node tree by one round can require
 **doubly exponentially many cells** at fixed K, and that order suffices.
 
 Restricting every round to two active players gives a useful boundary.
+Every game has a [rational law](KFOL/Rounds/Filtering/RationalVertex.lean)
+that can be chosen to pay at least two players, unless one player
+wins for certain in all equilibria. The proof picks rational
+equilibria with the same support as given ones in a single table,
+then chooses the entries of successive tables to avoid vertices.
 Two distinct certain wins force a nontrivial segment of laws starting
-at one of them. In the other direction, binary pairs realize every
+at one of them. If nobody else can win, they force
+[the whole edge](KFOL/Rounds/Filtering/WholeEdge.lean).
+
+In the other direction, binary pairs realize every
 nonempty finite list of rational laws that pay some one player
 positively throughout. There is a classification for all rational
 triples and a second one for lists where each player's nonzero share
@@ -297,7 +305,7 @@ to them. In particular the following distinctions matter.
 | Table recognition | Machine-level PSPACE results for explicit inputs | Logspace refinements, the two-player classification and EXPSPACE for succinct representations |
 | Tests | Full abstraction, one-pair separation, rational membership and projected predicates | Sharp numbers of active players for arbitrary relations |
 | Comparison | Quadratic feasibility, projection inclusion and equality via actual deterministic rounds | Complexity bounds, binary reductions, arbitrary compact sets and flattening |
-| Measurement | Finite precision and lottery bounds, filtering, segments and lists with a common positive coordinate | List criteria, sharp asymptotic costs and noisy coding |
+| Measurement | Finite precision and lottery bounds, filtering, rational witnesses, edges and lists with a common positive coordinate | List criteria, sharp asymptotic costs and noisy coding |
 | Private information | The disclosed recursion without a persistent state | Likelihood data, separation and partial signals |
 
 The exact example scripts use integer and rational arithmetic.

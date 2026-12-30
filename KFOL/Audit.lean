@@ -636,13 +636,17 @@ import all KFOL.Rounds.Filtering.FiniteLists
 import all KFOL.Rounds.Filtering.Formula
 import all KFOL.Rounds.Filtering.Grid
 import all KFOL.Rounds.Filtering.Identification
+import all KFOL.Rounds.Filtering.Linear
 import all KFOL.Rounds.Filtering.Lines
 import all KFOL.Rounds.Filtering.Perfect
+import all KFOL.Rounds.Filtering.RationalTable
+import all KFOL.Rounds.Filtering.RationalVertex
 import all KFOL.Rounds.Filtering.Segments
 import all KFOL.Rounds.Filtering.Side
 import all KFOL.Rounds.Filtering.Stage
 import all KFOL.Rounds.Filtering.TwoLaws
 import all KFOL.Rounds.Filtering.Vertices
+import all KFOL.Rounds.Filtering.WholeEdge
 import all KFOL.Rounds.Filtering.Witness
 import all KFOL.Rounds.FullAbstraction
 import all KFOL.Rounds.InformationFibers

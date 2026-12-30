@@ -19,19 +19,32 @@ universe u
 variable {R : Type u} [Fintype R] [DecidableEq R]
 variable {s : R → ℕ} {i j w z : R} {A : Cell s → Set (PMF R)}
 
+omit [Fintype R] [DecidableEq R] in
+theorem Pair.orient (pair : Pair s i j) (wz : w ≠ z) :
+    ∃ x y, Pair s x y ∧ y ≠ w ∧ x ≠ z := by
+  by_cases jw : j = w
+  · exact ⟨j,i,pair.symm,by rw [← jw]; exact pair.1,by rw [jw]; exact wz⟩
+  by_cases iz : i = z
+  · exact ⟨j,i,pair.symm,by rw [iz]; exact wz.symm,by rw [← iz]; exact pair.1.symm⟩
+  exact ⟨i,j,pair,jw,iz⟩
+
+omit [DecidableEq R] in
+theorem choose_pair {a b : R} (wz : w ≠ z)
+    (rest : ∀ x, x ≠ a → x ≠ b → s x = 0) : ∃ x y, Pair s x y := by
+  by_cases eq : a = b
+  · subst b
+    have K : 1 < Fintype.card R := Fintype.one_lt_card_iff.mpr ⟨w,z,wz⟩
+    obtain ⟨y,hy⟩ := Fintype.exists_ne_of_one_lt_card K a
+    exact ⟨a,y,hy.symm,fun x h _ => rest x h h⟩
+  exact ⟨a,b,eq,rest⟩
+
 theorem round_segment (pair : Pair s i j) (wz : w ≠ z)
     (first : PMF.pure w ∈ roundOperator s A) (second : PMF.pure z ∈ roundOperator s A)
     (children : ∀ a, PMF.pure w ∈ A a → PMF.pure z ∈ A a →
       StartsSegment (A a) (PMF.pure w) ∨ StartsSegment (A a) (PMF.pure z)) :
     StartsSegment (roundOperator s A) (PMF.pure w) ∨
     StartsSegment (roundOperator s A) (PMF.pure z) := by
-  have order : ∃ x y, Pair s x y ∧ y ≠ w ∧ x ≠ z := by
-    by_cases jw : j = w
-    · exact ⟨j,i,pair.symm,by rw [← jw]; exact pair.1,by rw [jw]; exact wz⟩
-    by_cases iz : i = z
-    · exact ⟨j,i,pair.symm,by rw [iz]; exact wz.symm,by rw [← iz]; exact pair.1.symm⟩
-    exact ⟨i,j,pair,jw,iz⟩
-  obtain ⟨x,y,xy,yw,xz⟩ := order
+  obtain ⟨x,y,xy,yw,xz⟩ := pair.orient wz
   obtain ⟨p,a,left⟩ := corner xy yw first
   obtain ⟨q,b,right⟩ := corner xy.symm xz second
   let c := Function.update a y (b y)
@@ -61,14 +74,7 @@ theorem segment (two : TwoActive G) (wz : w ≠ z)
     simp [wz] at e
   | round sizes next ih =>
     obtain ⟨⟨a,b,rest⟩,sub⟩ := two
-    have pair : ∃ x y, Pair sizes x y := by
-      by_cases eq : a = b
-      · subst b
-        have K : 1 < Fintype.card R := Fintype.one_lt_card_iff.mpr ⟨w,z,wz⟩
-        obtain ⟨y,hy⟩ := Fintype.exists_ne_of_one_lt_card K a
-        exact ⟨a,y,hy.symm,fun x h _ => rest x h h⟩
-      exact ⟨a,b,eq,rest⟩
-    obtain ⟨x,y,hxy⟩ := pair
+    obtain ⟨x,y,hxy⟩ := choose_pair wz rest
     rw [sequentialValues_round] at first second ⊢
     exact round_segment hxy wz first second (fun c => ih c (sub c))
 
