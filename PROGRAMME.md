@@ -26,7 +26,7 @@ place to read a result.
 | `measurement.tex` | What does it cost to learn the set? | Tree size, sharp three-player precision, and the tradeoff between noise and repeated uses |
 | `bit.tex` | What changes with a second informed player? | A comparison for finite private states and a separating test uniform over priors |
 | `basis.tex` | Can all valid equations follow from finitely many? | A grid obstruction for the core and all intermediate signatures through the full one |
-| `reset.tex` | When does a fallback matter? | Antimatroids, circuit sharing, and two independent minima for one guarded owner |
+| `reset.tex` | When does a fallback matter? | Antimatroids, circuit sharing and sharp bounds on variables and equations for any set of guarded owners |
 | `recognition.tex` | How should the rule be represented? | From logarithmic space at two owners to PSPACE for explicit tables and EXPSPACE for short conjunctions at three |
 
 The synthesis `main.tex` develops public choice. The report `tr.tex`
@@ -217,6 +217,15 @@ of two fully informed players and an uninformed one.
   suffice at that width. In a second presentation just one equation
   needs a fifth variable. It removes a test already made earlier
   on the path. The two-equation proof uses 13 variables.
+* More generally, choose any m ≥ 1 owners whose guarded choices are
+  available. Every such algebra has a finite basis. As long as two
+  or more players lack a guard, five variables still suffice. With
+  one or none left the minimum jumps to **2K+2**. A pair of stars,
+  one for each possible source of a win, witnesses the jump. The
+  [finite checks](checks/algebra/guarded_width.py) illustrate why
+  omitting any one input restores the missing observation. Counting
+  equations separately, the minimum is m+1 with reset and max(2,m)
+  without it. Removing reset leaves the variable bound unchanged.
 * Recognition from explicit operation tables or explicit source probes
   is PSPACE-complete. With only complete canonical prime lists it is
   EXPSPACE-complete at every fixed K ≥ 3, even with bounded prime
@@ -242,7 +251,7 @@ to them. In particular the following distinctions matter.
 
 | Topic | What the Lean proofs establish | Additional written work |
 | --- | --- | --- |
-| Bases | Nonfinite basis, sharp five-variable lower bound, four-law basis, a single five-variable axiom and minimum two-law basis | General equation-count argument and finite independence witnesses |
+| Bases | Nonfinite basis, sharp five-variable lower bound, four-law basis, a single five-variable axiom and minimum two-law basis | Several-owner classification, general equation-count argument and finite independence witnesses |
 | Table recognition | Machine-level PSPACE results for explicit inputs | Logspace refinements, the two-player classification and EXPSPACE for succinct representations |
 | Tests | Full abstraction, one-pair separation, rational membership and projected predicates | Sharp numbers of active players for arbitrary relations |
 | Comparison | Quadratic feasibility, projection inclusion and equality via actual deterministic rounds | Complexity bounds, binary reductions, arbitrary compact sets and flattening |

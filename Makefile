@@ -20,8 +20,8 @@ check-lean:
 # are part of the checks, so reject an interpreter running in optimized mode.
 check-examples:
 	@$(PYTHON) -c 'import sys; sys.exit(0 if __debug__ else "Checks need Python assertions enabled")'
-	@set -e; for script in checks/algebra/guarded_basis.py checks/algebra/two_players.py \
-		checks/rounds/observations.py checks/rounds/missing_point.py \
+	@set -e; for script in checks/algebra/guarded_basis.py checks/algebra/guarded_width.py \
+		checks/algebra/two_players.py checks/rounds/observations.py checks/rounds/missing_point.py \
 		checks/rounds/finite_laws.py checks/rounds/boundary.py checks/rounds/hexagons.py \
 		checks/rounds/four_digits.py \
 		checks/rounds/lottery_size.py checks/rounds/comparison.py \
