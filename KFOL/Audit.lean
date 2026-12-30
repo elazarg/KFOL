@@ -702,6 +702,9 @@ import all KFOL.Rounds.SerializationRecall
 import all KFOL.Rounds.SerializationTrace
 import all KFOL.Rounds.Size.Anti
 import all KFOL.Rounds.Size.Away
+import all KFOL.Rounds.Size.BinaryBound
+import all KFOL.Rounds.Size.BinaryExact
+import all KFOL.Rounds.Size.BinaryProducts
 import all KFOL.Rounds.Size.Blends
 import all KFOL.Rounds.Size.Counting
 import all KFOL.Rounds.Size.Cycle

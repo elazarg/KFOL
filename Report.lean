@@ -13,7 +13,7 @@ public import KFOL.Rounds.Size.Reconstruction
 public import KFOL.Rounds.Size.Vertex
 public import KFOL.Rounds.Size.GridLower
 public import KFOL.Rounds.Size.DigitBounds
-public import KFOL.Rounds.Size.FibonacciLower
+public import KFOL.Rounds.Size.BinaryExact
 public import KFOL.Rounds.Size.FibonacciUpper
 public import KFOL.Rounds.Size.FourLower
 public import KFOL.Rounds.Packing
@@ -1924,6 +1924,13 @@ theorem disclosed_two_digit_lower (ij : i ≠ j) (n : ℕ) :
       (∀ order : ExplicitOrder R, G.sequentialValues order = {p}) ∧
       Lowest (weights p i) (Nat.fib (n+2)) ∧ 2^(n/2) ≤ Nat.fib (n+2) :=
   Rounds.Game.Size.two_digit_lower ij n
+
+/-- The exact maximum reduced denominator with two players. -/
+theorem disclosed_two_digit_exact (order : ExplicitOrder R) (card : Fintype.card R ≤ 2)
+    {i j : R} (ij : i ≠ j) (n : ℕ) :
+    IsGreatest {d : ℕ | ∃ G : Rounds.Game R, ∃ p, small G ∧ pairs G ≤ n ∧
+      G.sequentialValues order = {p} ∧ Lowest (weights p i) d} (Nat.fib (n+2)) :=
+  Rounds.Game.Size.two_digit_exact order card ij n
 
 /-- Three players suffice for a Fibonacci number of bits. -/
 theorem disclosed_three_digit_lower (ij : i ≠ j) (iw : i ≠ w) (jw : j ≠ w) (n : ℕ) (np : 0 < n) :
