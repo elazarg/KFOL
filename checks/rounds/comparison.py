@@ -2,6 +2,8 @@
 from fractions import Fraction as Q
 from itertools import combinations_with_replacement, product
 
+from finite_laws import finite_table
+
 
 I, J, K = range(3)
 FIRST, SECOND = -1, -2
@@ -243,10 +245,72 @@ def check_passive_exception():
             assert (winners[residue] == player) <= (winners[0] == player)
 
 
+def check_binary_sums():
+    """Enumerate equilibria for the digit update, allowed weights and sum targets."""
+    quarter, eighth, q = Q(1, 4), Q(1, 8), Q(3, 8)
+    c, only_b = (quarter, q, q), (Q(0), Q(1), Q(0))
+
+    def law(a, b):
+        assert min(a, b, 1-a-b) >= 0
+        return a, b, 1-a-b
+
+    def digits(sigma, beta, base, w, denom):
+        assert 0 <= w < denom and denom & (denom - 1) == 0
+        current = law(sigma + Q(1, base), beta)
+        for j in range(denom.bit_length()-1):
+            e = base + ((w >> j) & 1)
+            result = finite_table((current, law(sigma + Q(1, e), 3*beta/2)),
+                                  (law(sigma, beta), law(sigma + Q(2, e), beta/2)))
+            assert len(result) == 1
+            current, = result
+        assert current == law(sigma + 1/(base + Q(w, denom)), beta)
+        return current
+
+    def keep(role, old, alt):
+        # Tested only for the existence of a successful pure choice.
+        return old if old[role] >= alt[role] else alt
+
+    digit_cases = sums = filters = 0
+    for denom in (1, 2, 4, 8, 16, 32, 64):
+        weights = [digits(quarter, quarter, 8, w, denom) for w in range(denom)]
+        digit_cases += denom
+        for w, left in enumerate(weights):
+            right = weights[0]
+            if w:
+                assert finite_table((left, right), (only_b, right), I, K) == {left, right}
+            y = weights[(5*w+2) % denom]
+            total = w + (5*w+2) % denom
+            law_set = finite_table((left, c), (c, y))
+            assert law_set == {law(quarter + 1/(16 + Q(total, denom)), Q(5, 16))}
+            sums += 1
+        for n in (2, 4, 8, 16):
+            p = q - eighth/n
+            for t in range(denom):
+                first = digits(quarter, eighth, 8*n, t, denom)
+                second = digits(p+eighth, eighth, 8*n, t, denom)
+                digit_cases += 2
+                target = law(quarter+1/(8*n + Q(t, denom)), p)
+                assert first[I] == target[I] and second[K] == target[K]
+                for w in {t, 0, denom-1, t+1}:
+                    x = law(quarter + 1/(8*n + Q(w, denom)), p)
+                    # At equality it is possible to keep the term at both gates.
+                    # Otherwise a strict preference at one gate discards it.
+                    candidate = keep(K, keep(I, x, first), second)
+                    out = keep(J, candidate, law(Q(3, 4), quarter))
+                    assert (out[K] > 0) == (w == t)
+                    both = finite_table((x, only_b), (only_b, target), I, K)
+                    rival = law(quarter, 3*quarter)
+                    assert {keep(I, z, rival) for z in both} == {x, target, rival}
+                    assert all(z[I] != quarter for z in both)
+                    filters += 1
+    print(f"Checked {digit_cases} digit strings, {sums} sums, {filters} target and union tests.")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run without -O so all assertions are checked.")
     check_bits()
+    check_binary_sums()
     grid = mixtures = 0
     for n in (2, 3, 4):
         for m in range(2, n + 1):

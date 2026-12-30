@@ -184,7 +184,28 @@ def check_tuples(k):
     return len(sums)
 
 
+def check_excess():
+    """Certify the decimal enclosures in the joint-cost bound by integer powers."""
+    t = Q("2.6795")
+    lo, hi = Q("6.40633"), Q("6.40634")
+    lower, upper = Q("2.88875"), Q("2.88877")
+
+    def below_power(x, exponent):
+        return x.numerator**exponent.denominator < (
+            x.denominator**exponent.denominator << exponent.numerator)
+
+    assert below_power(lo, t) and not below_power(hi, t)
+    assert not below_power(1 + lo, lower) and below_power(1 + hi, upper)
+    p, q = Q("0.864980"), Q("0.864981")
+    assert p < lo/(1+lo) < hi/(1+hi) < q
+    assert (4+t)*p > 2*upper and (4+t)*(1-p) < 1
+    assert lower/(1+t/4)**2 > Q("1.0359")
+    assert 8*q/(4+t) < Q("1.0360")
+
+
 if __name__ == "__main__":
+    check_excess()
+    print("Sharp joint-cost factor between 1.0359 and 1.0360.")
     print("Clipped input tables:", check_gate())
     functions, layers = check_codes()
     print("Monotone function and input pairs:", functions)

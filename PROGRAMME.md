@@ -25,8 +25,8 @@ place to read a result.
 | `measurement.tex` | What does it cost to learn the set? | Tree size, sharp three-player precision, and the tradeoff between noise and repeated uses |
 | `bit.tex` | What changes with a second informed player? | A comparison for finite private states and a separating test uniform over priors |
 | `basis.tex` | Can all valid equations follow from finitely many? | A grid obstruction for the core and all intermediate signatures through the full one |
-| `reset.tex` | When does a fallback matter? | Antimatroids, circuit sharing, and nine equations for one guarded owner |
-| `recognition.tex` | Can an explicit operation table be played? | PSPACE-completeness, including explicit source probes |
+| `reset.tex` | When does a fallback matter? | Antimatroids, circuit sharing, and two independent minima for one guarded owner |
+| `recognition.tex` | How should the rule be represented? | From logarithmic space at two owners to PSPACE for explicit tables and EXPSPACE for short conjunctions at three |
 
 The synthesis `main.tex` develops public choice. The report `tr.tex`
 contains the proofs, stronger results on succinct input and fixed-rank
@@ -84,6 +84,12 @@ incentives. In two cells those changes can cancel. The lower bound
 constructs a relation for which no change of coordinates in the two
 subtrees can avoid this problem.
 
+More generally, with r ≥ 2 separate inputs and one occurrence of each,
+there is a test forcing at least r^(K−1) cells in a single round.
+If player j has aⱼ actions there, the sum of the shortfalls
+max(0, r − aⱼ) is at most r−1. For fixed r and large K, low-degree
+equations of polynomial length already force this cost.
+
 ### What sets can a game produce?
 
 For K ≥ 3 the answer is every nonempty compact subset of the simplex
@@ -93,11 +99,21 @@ rational point. Replacing an n-node tree by one round can require
 **doubly exponentially many cells** at fixed K, and that order suffices.
 
 Restricting every round to two active players gives a useful boundary.
-If every equilibrium has a certain winner, that winner is unique, even
-with arbitrarily large menus. Yet binary pairs and public choices
-realize every finite list of rational laws with a common support.
-One can also arrange that an extreme share has algebraic degree
-exponential in the size of a three-player binary tree.
+Two distinct certain wins force a nontrivial segment of laws starting
+at one of them. In the other direction, binary pairs realize every
+nonempty finite list of rational laws that pay some one player
+positively throughout. There is a classification for all rational
+triples and a second one for lists where each player's nonzero share
+is fixed. The latter depends only on which players are paid together.
+
+For example, the three edge midpoints of a triangle cannot be the
+entire set. How many other laws must be admitted? Four with two
+actions per player, three with at most three actions and two with
+four or more. Adding actions can eliminate equilibria. The
+[exact checker](checks/rounds/finite_laws.py) enumerates the
+equilibria of all three constructions. At the other extreme, even
+a three-player binary tree can give an extremal share of algebraic
+degree exponential in its size.
 
 ### What does it cost to decide?
 
@@ -123,7 +139,10 @@ forever. Accuracy means Hausdorff distance at most ε in total variation.
 
 * Forcing a share of 1−1/m costs exactly m−1 simultaneous binary
   pairs even with free public choice. Testing membership of a law
-  with denominator m costs only O(log m) nodes at fixed K.
+  with denominator m costs only O(log m) nodes at fixed K. The largest
+  denominator with n simultaneous binary pairs is exactly Fₙ₊₂ for
+  two players. Its bit length grows like the Fibonacci numbers at
+  three players and like 2ⁿ from four players on.
 * With $N = \varepsilon^{-(K-1)}$, a fixed list of order N questions
   of size O(log N) suffices. The count, maximum size and total size
   are optimal in order even with randomization and adaptation. With
@@ -133,9 +152,13 @@ forever. Accuracy means Hausdorff distance at most ε in total variation.
   the count to order N(1 + (log N)/r), where r bounds the number of
   copies per reply. Binary pairs suffice for this count. With menus
   of bounded size depending on K the optimal total size is of order
-  N log N (1 + (log N)/r). The leading cost on the filtered finite
-  family accounts for both information per reply and how often each
-  deletion changes a true answer.
+  N log N (1 + (log N)/r). The leading cost for three players is
+  sharp over all games and all copy budgets. With d = 1/(6ε²), a
+  reply conveys at most C bits and changing a true answer contributes
+  D nats of expected log likelihood. The separate leading lower bounds
+  are d/C and d ln d/(rD). The largest relative excess over their
+  maximum occurs when they agree. Its supremum over noise levels lies
+  between 3.59% and 3.60%.
 
 In the [three-point example](checks/rounds/three-point-game.html)
 the switches select grid points. The diamonds are extra equilibrium
@@ -153,7 +176,9 @@ share in each state, and each uninformed player's average.
 With **one informed player**, the order of likelihood classes and
 the relative weights within each tie suffice. A replacement must
 match the record exactly except for the informed player's share in
-a uniquely least likely state, which may decrease.
+a state infinitely less likely than each of the others, which may
+decrease. In the power representation its exponent must be uniquely
+largest. A smaller coefficient at a tied exponent does not qualify.
 
 With **two or more informed players**, exact matching is necessary.
 Ratios of products of equally many weights matter. A state with
@@ -168,14 +193,18 @@ of two fully informed players and an uninformed one.
 * Full and core choice have no finite equational basis at K ≥ 3.
   Reset, which keeps a unique winner and otherwise adds the fallback,
   is more tractable. Adding a single owner's guarded choice admits
-  nine irredundant laws using five variables. Four variables cannot
-  suffice. A separate eight-law list trades one extra variable for
-  one fewer law. Irredundancy concerns deletion from the given list.
+  two equations, the minimum possible. Counting variables gives a
+  different minimum. Five are needed, and seven irredundant equations
+  suffice at that width. The two-equation proof uses 24 variables.
 * Recognition from explicit operation tables or explicit source probes
   is PSPACE-complete. With only complete canonical prime lists it is
   EXPSPACE-complete at every fixed K ≥ 3, even with bounded prime
   width. The latter problems take exponential space in the arity
   and admit no subexponential-space algorithm in that parameter.
+  Even positive DNFs of bounded width give EXPSPACE-completeness.
+  At K = 2, full tables and positive DNFs with nonempty outputs admit
+  logarithmic-space tests. Positive formulas of depth three already
+  give coNP-completeness.
 * With mixed play on public trees the possible winner laws form unions
   of simplex faces. At fixed maximum support size, a finite description
   gives recognition and small realizations. For rank two and one use
@@ -192,11 +221,11 @@ to them. In particular the following distinctions matter.
 
 | Topic | What the Lean proofs establish | Additional written work |
 | --- | --- | --- |
-| Bases | Nonfinite basis, five-variable lower bound and nine-law completeness | The shorter six-variable list and the finite independence witnesses |
-| Table recognition | Machine-level PSPACE results for explicit inputs | Logspace refinements and EXPSPACE for prime lists |
-| Tests | Full abstraction, one-pair separation and rational membership | Sharp numbers of active players for arbitrary relations |
+| Bases | Nonfinite basis, sharp five-variable lower bound, seven-law and minimum two-law bases | General equation-count argument and finite independence witnesses |
+| Table recognition | Machine-level PSPACE results for explicit inputs | Logspace refinements, the two-player classification and EXPSPACE for succinct representations |
+| Tests | Full abstraction, one-pair separation, rational membership and projected predicates | Sharp numbers of active players for arbitrary relations |
 | Comparison | Quadratic feasibility, projection inclusion and equality via actual deterministic rounds | Complexity bounds, binary reductions, arbitrary compact sets and flattening |
-| Measurement | Reconstruction bounds, filtered law sets, finite rational menus and the bound on changed deletions | Asymptotic sharp costs and noisy coding |
+| Measurement | Finite precision and lottery bounds, filtering, segments and lists with a common positive coordinate | List criteria, sharp asymptotic costs and noisy coding |
 | Private information | The disclosed recursion without a persistent state | Likelihood data, separation and partial signals |
 
 The exact example scripts use integer and rational arithmetic.
@@ -215,8 +244,9 @@ The order here reflects which answers would most change the picture.
 2. **Two players moving together.** Characterize which compact sets
    occur when every round has at most two active players. A single
    binary pair has rational equilibria on rational tables. The
-   vertices and the irrational endpoints show how far this fact
-   goes under composition.
+   midpoint bounds and the irrational endpoints show how far this
+   fact goes under composition. Even a criterion for arbitrary finite
+   rational lists would extend both classifications.
 3. **Information without a fully informed pair.** Determine the
    comparison when players see incomparable partitions and no two
    can identify the state. Begin with two crossing partitions and
@@ -227,10 +257,10 @@ The order here reflects which answers would most change the picture.
    the same density. Can adaptive questions close this gap? Can
    binary pairs attain the optimal total size under noise for
    growing r?
-5. **Guarded identities.** Can a different list of eight identities
-   use only five variables? The existing small models rule out
-   deleting a law from the current list. A lower bound over all
-   possible lists needs a different argument.
+5. **Guarded identities.** Can two identities over five variables
+   suffice at once? First try to reduce how many variables are needed
+   to isolate one law from a combined equation. Proving independence
+   of a given list alone cannot settle this.
 
 ## Sources and boundaries
 
