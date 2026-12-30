@@ -157,10 +157,15 @@ checker](checks/rounds/boundary.py). It also tests a construction
 for lists with at most one zero in a given coordinate, possibly
 including interior points.
 
-There is also a polynomial certificate for exact binary realization
-of rational lists without a vertex that omit at least one midpoint.
-It extends to lists with a vertex apart from one configuration of
-the incident edges. In the proof the two side cells of a table
+Exact binary realization of **any finite rational list without a
+vertex** has a polynomially checkable certificate. This includes
+lists with all three fair draws. When two players each lose only
+once, a list containing all three draws is realizable exactly when
+it contains a minimal offer. With just one such player, an eight-law
+example shows that containing an offer can fail to suffice.
+
+The certificate extends to lists with a vertex apart from one
+configuration of its incident edges. The two side cells of a table
 may hide laws outside the requested list. Replacing one entry at a
 time recovers enough shares to leave only linear constraints.
 

@@ -77,6 +77,75 @@ def check(params):
     return laws
 
 
+def evaluate(top_left, top_right, bottom_left, bottom_right):
+    """Compute every law of every selection, checking that the result is finite."""
+    result = set()
+    for x, u, v, y in product(top_left, top_right, bottom_left, bottom_right):
+        result.update(finite_table((x, u), (v, y)))
+    return result
+
+
+def add_law(laws, new):
+    """Extend a realization with two unique losses by one more law."""
+    assert {P, Q, Z} <= laws and new not in laws
+    x, y, z = new
+    h = F(1, 2)
+    assert x > 0 and y > 0 and z >= 0 and x+y+z == 1
+    if y >= h:
+        rotated = {(b, a, c) for a, b, c in laws}
+        return {(b, a, c) for a, b, c in add_law(rotated, (y, x, z))}
+    if x > h:
+        return evaluate(laws, [P], [Q, (1, 0, 0)], [new])
+
+    u2 = min([b for _, b, _ in laws if b] + [y/(1-2*y)])/2
+    w2 = h-u2*(1-2*y)/(2*y)
+    w1 = (x+min(h, x/(1-2*x)))/2 if x < h else (h+1-w2)/2
+    u1 = h-w1*(1-2*x)/(2*x)
+    assert 0 < u1 < w1 and u1+u2 <= 1 and 0 < w2 < h and w1+w2 <= 1
+    u = u1, u2, 1-u1-u2
+    w = w1, w2, 1-w1-w2
+    return evaluate(laws, [P, u], [Q], [w])
+
+
+def check_extensions():
+    a = F(1, 3)
+    start = outcomes(a, a, a, a)
+    assert len(start) == 7
+    possibilities = {(F(i, d), F(j, d), F(d-i-j, d))
+                     for d in range(2, 13) for i in range(1, d)
+                     for j in range(1, d-i+1)}
+    for law in sorted(possibilities - start):
+        assert add_law(start, law) == start | {law}
+    print(f"Two unique losses: {len(possibilities - start)} one-law extensions.")
+
+    # A rejected eight-law list. Completeness of first-share classes
+    # makes the extra loss unavoidable for every offer.
+    extra = F(2, 3), F(0), F(1, 3)
+    rejected = start | {extra}
+    assert find_offer(rejected)
+    assert not find_offer({t for t in rejected if t[0] != extra[0]})
+    assert sum(c == 0 for a, b, c in rejected) == 3
+    assert sum(b == 0 for a, b, c in rejected) == 2
+
+    # In the accepted example the second loss shares a class with V.
+    c, u, v, w = cells(2*a, 2*a, a, a)
+    e = a, F(0), 2*a
+    valid = evaluate(c, u, v+(e,), w+(e,))
+    assert len(valid) == 14 and find_offer(valid)
+    assert {t for t in valid if not t[0]} == {Q}
+    assert {t for t in valid if not t[1]} == {P, e}
+    assert {t for t in valid if not t[2] and t[0] < F(1, 2)} == {edge(-a)}
+    assert not find_offer({t for t in valid if t[0] != a})
+
+    def inverse(f):
+        x, y, _ = f
+        return F(1, 2)+a-a/(2*x), y/(1-2*y)
+
+    pool = {inverse(t) for t in valid if t[0] and 2*t[1] != 1}
+    assert all(t in valid or t[:2] in pool for t in u+w)
+    print("One unique loss: 8-law obstruction and 14-law realization (36 selections).")
+
+
 if __name__ == "__main__":
     grid = [F(i, 10) for i in range(1, 11)]
     trials = {(a, b, c, b*c/a) for a, b, c in product(grid[:-1], grid, grid[:-1])
@@ -98,3 +167,4 @@ if __name__ == "__main__":
         assert find_offer(permuted)
         assert all(find_offer(permuted - {law}) is None for law in permuted)
     print("An eight-law offer in all six orders, every single deletion ruled out.")
+    check_extensions()
