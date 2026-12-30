@@ -1,32 +1,42 @@
 Rational Owned Choice: Finite Algebras of Multiplayer Games
 
-Start with PROGRAMME.md for the results, proof status and open questions.
-The lead article is overleaf/observation.tex. It characterizes contextual
-comparison by a single player's possible victory in disclosed-round games.
-KFOL/Rounds/FullAbstraction.lean proves this for unrestricted components
-and three or more roles. Report.disclosed_full_abstraction and
-Report.disclosed_pair_experiments state the observational equivalence
-and the sharper one-hole test criterion. Report.disclosed_exact_point
-tests membership of a prescribed rational law. The finite upper and lower
-bounds for reconstruction are in Report.disclosed_reconstruction,
-Report.disclosed_query_lower and Report.disclosed_randomized_lower.
-Two extensions have written proofs in the lead article. Section 10.1
-gives the tradeoff between noise and copies per answer. Section 12 shows
-what can be observed when a private bit persists. See PROGRAMME.md for
-the endpoint counterexample and the exact scope of full abstraction.
-The four focused articles share proofs with the combined study.
+Each leaf awards a prize to one player. At a public choice the owner
+takes a guaranteed win if one is available. Otherwise either continuation
+can supply a winner. This repository develops the resulting algebra,
+then asks what survives when moves in a round are hidden until disclosure.
+See PROGRAMME.md for a guide to results, proof status and open questions.
 
-The combined paper is overleaf/main.tex and its report is overleaf/tr.tex. The
-mathematical audit entrypoints are root Paper.lean (95 main-paper and cited
-results) and Report.lean (170 further report statements and proof ingredients).
-Every theorem repeats its complete proposition and has a single named library
-theorem as its proof. The scope is the entire main paper and the report material
-its claims need, rather than every result in the technical report.
+Public choices
+    Paper.lean gives 95 statements covering the main paper and the
+    results it cites. KFOL/Owner/Basis/Nine.lean proves completeness of
+    nine equations for reset and a single owner's guarded choice. Five
+    variables are necessary. The finite independence models are in
+    checks/algebra/guarded_basis.py. Allowing six variables gives a
+    different list of eight laws. Neither count is claimed minimal.
 
-The paper sources are in the Overleaf project, checked out at overleaf/. It is a
-separate git repository and is not tracked here. Their history before the move
-is in this repository's log, up to commit 0c98c5c, where they are at the root
-(main.tex, tr.tex, references.bib, sections/).
+Disclosed rounds
+    KFOL/Rounds/FullAbstraction.lean characterizes replacement by
+    inclusion of equilibrium winner distributions. A single observer
+    suffices, even with only one simultaneous binary pair on the path
+    to the tested component. Report.disclosed_exact_point tests for an
+    exact rational law. KFOL/Rounds/Comparison/ compiles quadratic cube
+    systems to a single deterministic round. KFOL/Rounds/Filtering/
+    describes the laws of the coordination construction, filters out
+    mixed selections and bounds the number of single deletions that
+    can change an answer.
+
+Evidence
+    Report.lean lists additional report results and proof ingredients.
+    The two entrypoints state full propositions and refer to library
+    proofs. Neither the entrypoints nor the executable examples cover
+    the entire technical report. In particular the general realization,
+    succinct recognition, information-theoretic and private-state results
+    have written arguments. PROGRAMME.md separates the kinds of evidence.
+
+The manuscripts live in a separate Overleaf repository, checked out at
+overleaf/ by the author. The public Lean build and examples below need
+no manuscript checkout. Before the move, the sources were at the root
+of this repository, most recently at commit 0c98c5c.
 
 Core term-operation classifications
 
@@ -39,7 +49,7 @@ sections/appendix-core-guard-reachability.tex contains the two-input
 observer-cover classification and three-input recognition test (search for
 “two-input cover” and “Three-input observer covers”). Its
 sections/appendix-verification.tex records the verification status. Run these
-in this repository, not in overleaf/:
+from this repository
 
     git show fdc6923:sections/appendix-core-basis.tex
     git show fdc6923:sections/appendix-core-guard-reachability.tex
@@ -62,55 +72,48 @@ also allows the arity to be supplied in binary.
 The reproducible table, rectangle and offer-history checks from this result
 are indexed at checks/open-problem/README.md.
 
+The representation matters. With just the canonical prime lists supplied,
+the written classification is EXPSPACE-completeness already for three
+owners at bounded prime width. See the report's prime recognition section.
+The Lean table certificates concern explicit tables.
+
 Build and verify
 
-Use Lean through elan; lean-toolchain selects Lean 4.37.0. The dependency
-versions are fixed by lakefile.toml and lake-manifest.json. Fetch dependencies
-and the mathlib cache, then run the checks:
+Use elan with the version selected by lean-toolchain. For a fresh checkout
+with the pinned dependencies, run
 
     lake exe cache get
     make check
+    lake build KFOL.Audit KFOL.Audit.Algebra
+    make check-examples
 
-make check (also make check-lean) runs lake build Paper Report. Warnings are
-errors. Each entrypoint ends with #audit_namespace: every declaration in its
-namespace is checked transitively against the standard axioms propext,
-Classical.choice and Quot.sound. The theorem statements and their proofs are
-versioned in Lean; no JSON inventory is required. The optional whole-source
-audit is lake build KFOL.Audit, and the independent algebra import-boundary
-audit is lake build KFOL.Audit.Algebra. Lean regressions remain under tests/.
+make check runs lake build Paper Report with warnings treated as errors.
+Each entrypoint ends with #audit_namespace. Every declaration in its
+namespace is checked transitively against propext, Classical.choice and
+Quot.sound. KFOL.Audit covers the library as well. KFOL.Audit.Algebra
+checks the pure import boundary. The scripts in make check-examples
+use Python 3 and its standard library with assertions enabled. They
+exercise specific constructions and finite models. Lean regression
+files are in tests/.
 
-To build the manuscripts with TeX Live and latexmk:
+With the separate manuscript checkout, TeX Live and latexmk, run
 
     make paper
     make papers
+    make -C overleaf reading
 
-The second target builds observation, basis, recognition and reset. The
-dated November paper and report are in overleaf/archive/2026-11-24/ with
-source revisions and checksums. Current reading copies are in overleaf/reading/.
-To reproduce the finite observation checks run
-
-    python3 checks/rounds/observations.py
-    python3 checks/rounds/missing_point.py
-    python3 checks/rounds/lottery_size.py
-    python3 checks/rounds/extensions.py
-
-The first target runs the build in overleaf/, which has its own Makefile. The PDFs are
-overleaf/build/main.pdf and overleaf/build/tr.pdf. Each document reads the
-other's numbering from committed overleaf/sections/labels-main.tex and
-overleaf/sections/labels-tr.tex, so either builds alone. make paper refreshes
-these snapshots; commit them in the overleaf repository after changes that
-renumber results. On Overleaf, select either main.tex or tr.tex as the main
-document and compile with pdfLaTeX. make clean removes overleaf/build/; Lake's
-compiled artifacts are under .lake/.
-
-The repository tracks the Lean development, build configuration, programme
-and the disclosed-round checks. Other exploratory notes and auxiliary
-evidence generally remain local.
+The first command builds the paper and technical report, refreshing
+sections/labels-main.tex and sections/labels-tr.tex in that repository.
+The second builds the six focused articles on observation, measurement,
+private information, bases, recognition and reset. The last refreshes all
+eight PDFs in overleaf/reading/. There is a dated November snapshot in
+overleaf/archive/2026-11-24/. The two repositories version their own
+sources separately.
 
 Artifact and review entry points
 
     Paper.lean        95 complete main-paper and cited mathematical statements
-    Report.lean       170 further audited report statements and proof ingredients
+    Report.lean       Further audited statements and proof ingredients
     KFOL/Definitions/ Mathematical semantics, syntax and word formats
     KFOL/Results/     Library theorem assembly and detailed certificates
     KFOL/Algebra/     Independent mathlib-only algebra
@@ -126,7 +129,7 @@ Artifact and review entry points
 
 Read the mathematical vocabulary first in KFOL/Definitions/PaperAlgebra.lean,
 PaperGames.lean and Complexity.lean, then follow their underlying definitions.
-They are front doors to the semantics, not the whole definition closure.
+Each imports the underlying definitions used in the proofs.
 The previous 140 full statement contracts remain in
 KFOL/Results/Certificates.lean under KFOL.Results. Codec, descriptor and machine contracts
 belong there and in their implementation modules, while the root entrypoints
@@ -136,18 +139,16 @@ GameTheory supports the strategic and rounds branches. Pure algebra and word
 definitions do not import it or the machine-complexity libraries; the import
 audit checks that boundary. The machine branch uses cslib-frontier's independent multitape Turing
 model, with explicit input/output encodings and charged intermediate storage.
-GameTheory is pinned to its v4.37.0 release,
-d657359d33f685e56de3c16dec4b992984d7f85a, and Cslib to its v4.37.0 release,
-563b555c8d96cd552e9943adf7bf560801c12603. The cslib-frontier package is pinned to
-ba51a5c51816b2e8864bafabe53285501c893e17, the kfol branch of
-github.com/elazarg/complexitylib-community: the modules KFOL imports from
-cslib-community/cslib-frontier at f17dc087e6574a673d29504b90f382ee5e4c4629,
-adapted to the v4.37.0 releases. Lean and mathlib use 4.37.0.
+Lean and mathlib use 4.37.1. The dependency pins are recorded in
+lakefile.toml and lake-manifest.json.
+
+    GameTheory       554f11338325a20d01323be39c0d877bbc8f8a64
+    cslib            96d264a41f1584f752bfc3f1542e13349eed8526
+    cslib-frontier   ba51a5c51816b2e8864bafabe53285501c893e17
 
 The earlier Std-only development is retired. Its sources and historical
 certificates remain available at commit 7014dbb, for example with
-`git show 7014dbb:lean/FullAlgebra.lean`; they are not a second current build or
-evidence for unfinished report-only results.
+`git show 7014dbb:lean/FullAlgebra.lean`.
 
 Known source refutation
 
@@ -174,9 +175,9 @@ independent Nash tensor, substitution of payoff wires, interchange and
 the category laws, even two binary decisions rule out changing the lifting
 alone. Joint laws of inputs and continuations instead give a symmetric
 monoidal category. The affine case admits exact moment tests. These
-written results concern ex ante incentives. The separate private-bit
-recursion concerns sequential equilibrium including off-path beliefs.
-Both notes are pinned in the programme.
+written results concern ex ante incentives. The private-state recursion concerns
+sequential equilibrium including off-path beliefs. The source notes are
+pinned in the programme.
 
 Auxiliary evidence archive
 

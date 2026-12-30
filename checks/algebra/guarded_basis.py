@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the nine equations for guarded choice and their independence.
+"""Check guarded choice and independence at widths five and six.
 
 Run with Python 3.9 or later. A and B are atoms, N their union, and
 P its extension by an outside winner. Strings denote tuples in powers
@@ -124,6 +124,7 @@ def example(number):
         return six()
     return powers(number)
 
+
 def check(name, model, omitted=None):
     """Check closure first, then all equations on all five-tuples."""
     values, f, h = model
@@ -152,6 +153,24 @@ def check(name, model, omitted=None):
     return count
 
 
+def check_exchange(number):
+    """Replace (B8) and (B9) by exchange with an arbitrary middle root."""
+    values, f, h = example(number)
+    f, h = cache(f), cache(h)
+    witness = None
+    for r, b, a, d, c, u in product(values, repeat=6):
+        left = h(r, h(a, h(c, u, b), d), b)
+        right = h(r, h(a, f(u, c), d), b)
+        if left != right:
+            if number != 9:
+                raise AssertionError((number, "exchange", r, b, a, d, c, u))
+            if witness is None:
+                witness = (r, b, a, d, c, u)
+    if number == 9 and witness is None:
+        raise AssertionError("Q must fail exchange")
+    return len(values) ** 6
+
+
 def main():
     total = check("F", ("ABNP", reset, guarded))
     for index in range(1, 10):
@@ -160,6 +179,8 @@ def main():
     for e in range(5):
         total += check(f"Q minus {e}", ([x for x in values if x != e], f, h))
     print(f"Checked {total} five-tuples in all.")
+    total = sum(check_exchange(i) for i in (1, 2, 3, 4, 5, 6, 7, 9))
+    print(f"Exchange holds in models 1 to 7 and fails in Q ({total} six-tuples).")
 
 
 if __name__ == "__main__":
