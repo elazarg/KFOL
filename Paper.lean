@@ -396,7 +396,7 @@ theorem owner_table_synthesis [DecidableEq Role] [DecidableEq Var] (T : Owner.Gu
       t.size ≤ 1 + T.entries.length * (10 * positions.length + 7) :=
   Results.Algebra.owner_table_realization T a k b hka hkb hab positions hcan hlisted realizable
 
-/-- `owner:thm:basis-main`. -/
+/-- `owner:thm:finite-basis`. -/
 theorem owner_seven_equation_basis (three : Fin 3 ↪ Role) (a k : Role) (hka : k ≠ a) :
     letI := Owner.oneOwnerStructure a
     Owner.FiniteBasis.Seven.theory.ncard = 7 ∧
@@ -405,6 +405,20 @@ theorem owner_seven_equation_basis (three : Fin 3 ↪ Role) (a k : Role) (hka : 
     ∀ (T : Equational.Theory (Owner.Symbol Unit)) n,
       Equational.IsBasis (WinnerSet Role) T → Equational.HasVariableBound T n → 5 ≤ n :=
   Results.Algebra.owner_seven_equation_basis three a k hka
+
+/-- `owner:thm:basis-main`. -/
+theorem owner_four_equation_basis (three : Fin 3 ↪ Role) (a k : Role) (hka : k ≠ a) :
+    letI := Owner.oneOwnerStructure a
+    Owner.FiniteBasis.Compact.theory.ncard = 4 ∧
+    Equational.HasVariableBound Owner.FiniteBasis.Compact.theory 5 ∧
+    Equational.IsBasis (WinnerSet Role) Owner.FiniteBasis.Compact.theory ∧
+    Equational.HasVariableBound Owner.FiniteBasis.Compact.narrow 4 ∧
+    (Owner.FiniteBasis.Compact.equation 3).variableCount = 5 ∧
+    Equational.IsBasis (WinnerSet Role)
+      (insert (Owner.FiniteBasis.Compact.equation 3) Owner.FiniteBasis.Compact.narrow) ∧
+    ∀ (T : Equational.Theory (Owner.Symbol Unit)) n,
+      Equational.IsBasis (WinnerSet Role) T → Equational.HasVariableBound T n → 5 ≤ n :=
+  Results.Algebra.owner_four_equation_basis three a k hka
 
 /-- The minimum number of identities, allowing more variables. -/
 theorem owner_two_equation_basis (three : Fin 3 ↪ Role) (a k : Role) (hka : k ≠ a) :

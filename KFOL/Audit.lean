@@ -446,11 +446,14 @@ import all KFOL.Owner
 import all KFOL.Owner.Basic
 import all KFOL.Owner.Basis
 import all KFOL.Owner.Basis.CommonRoot
+import all KFOL.Owner.Basis.Compact
+import all KFOL.Owner.Basis.CompactLaws
 import all KFOL.Owner.Basis.Completeness
 import all KFOL.Owner.Basis.Exchange
 import all KFOL.Owner.Basis.Minimum
 import all KFOL.Owner.Basis.Nine
 import all KFOL.Owner.Basis.NineLaws
+import all KFOL.Owner.Basis.OneWide
 import all KFOL.Owner.Basis.Seven
 import all KFOL.Owner.Basis.Ten
 import all KFOL.Owner.Basis.TenLaws

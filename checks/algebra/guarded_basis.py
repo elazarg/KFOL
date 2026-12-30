@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the seven equations for one guarded owner and their independence.
+"""Check the compact basis, the intermediate laws, and their independence.
 
 Run with Python 3.9 or later. A and B are atoms, N their union, and
 P its extension by an outside winner. Strings denote tuples in powers
@@ -27,6 +27,25 @@ def laws(f, h, r, a, b, u, v):
         action(join(u, v)) == join(action(u), action(v)),
         h(r, f(u, r), b) == f(b, h(r, u, b)),
         h(r, h(r, h(a, u, b), b), v) == h(r, h(r, h(a, u, v), b), v),
+    )
+
+
+def compact(f, h, r, a, b, t, c):
+    """The four equations. Only the projection uses modified operations."""
+    def g(x, y):
+        return f(h(x, x, x), h(y, y, y))
+
+    def k(x, y, z):
+        v = h(x, y, z)
+        return f(v, v)
+
+    z = g(c, k(r, g(t, r), b))
+    return (
+        g(r, r) == r,
+        f(z, z) == g(k(r, c, c), g(b, k(r, t, b))),
+        laws(f, h, r, a, b, t, c)[2],
+        h(r, f(h(c, a, b), h(r, h(a, h(r, t, b), c), b)), c)
+        == h(r, h(r, f(t, a), b), c),
     )
 
 
@@ -113,7 +132,7 @@ def example(number):
     return powers(number)
 
 
-def check(name, model, omitted=None):
+def check(name, model, omitted=None, identities=laws):
     """Check closure first, then all equations on all five-tuples."""
     values, f, h = model
     f, h = cache(f), cache(h)
@@ -124,7 +143,7 @@ def check(name, model, omitted=None):
 
     witness = None
     for args in product(values, repeat=5):
-        for index, holds in enumerate(laws(f, h, *args), 1):
+        for index, holds in enumerate(identities(f, h, *args), 1):
             if not holds:
                 if index != omitted:
                     raise AssertionError((name, "unexpected failure", index, args))
@@ -137,18 +156,30 @@ def check(name, model, omitted=None):
     if omitted is None:
         print("all laws hold")
     else:
-        print(f"only B{omitted} fails, e.g. at {witness}")
+        print(f"only equation {omitted} fails, e.g. at {witness}")
     return count
 
 
 def main():
+    models = (
+        example(1),
+        (range(2), lambda x, y: x, lambda x, y, z: x),
+        (range(2), lambda x, y: y, lambda x, y, z: z),
+        six(),
+    )
+    print("Four-equation basis")
+    compact_total = check("F", ("ABNP", reset, guarded), identities=compact)
+    for i, model in enumerate(models, 1):
+        compact_total += check(f"Witness {i}", model, i, compact)
+    print(f"Checked {compact_total} five-tuples for the four equations.")
+    print("Seven intermediate laws")
     total = check("F", ("ABNP", reset, guarded))
     for index in range(1, 8):
         total += check(f"Model {index}", example(index), index)
     values, f, h = six()
     for e in range(5):
         total += check(f"Q minus {e}", ([x for x in values if x != e], f, h))
-    print(f"Checked {total} five-tuples in all.")
+    print(f"Checked {total} five-tuples for the seven equations.")
 
 
 if __name__ == "__main__":

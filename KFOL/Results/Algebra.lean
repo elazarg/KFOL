@@ -5,6 +5,7 @@ public import KFOL.Results.Certificates
 public import KFOL.Algebra.FullBasis.NonfiniteBasis
 public import KFOL.Owner.FourVariableObstruction
 public import KFOL.Owner.Basis.Exchange
+public import KFOL.Owner.Basis.OneWide
 public import KFOL.Owner.Basis.Minimum
 public import KFOL.Owner.Basis.Nine
 public import KFOL.Owner.Basis.Seven
@@ -578,6 +579,24 @@ theorem owner_seven_equation_basis (three : Fin 3 ↪ Role) (a k : Role) (hka : 
       Equational.IsBasis (WinnerSet Role) T → Equational.HasVariableBound T n → 5 ≤ n :=
   ⟨Owner.FiniteBasis.Seven.theory_ncard, Owner.FiniteBasis.Seven.variable_bound,
     Owner.FiniteBasis.Seven.isBasis_winnerSet three a k hka,
+    Owner.FourVariableObstruction.variableBound_ge_five_winnerSet three a k hka⟩
+
+/-- Four identities suffice for one guarded owner. The variable bound is sharp. -/
+theorem owner_four_equation_basis (three : Fin 3 ↪ Role) (a k : Role) (hka : k ≠ a) :
+    letI := Owner.oneOwnerStructure a
+    Owner.FiniteBasis.Compact.theory.ncard = 4 ∧
+    Equational.HasVariableBound Owner.FiniteBasis.Compact.theory 5 ∧
+    Equational.IsBasis (WinnerSet Role) Owner.FiniteBasis.Compact.theory ∧
+    Equational.HasVariableBound Owner.FiniteBasis.Compact.narrow 4 ∧
+    (Owner.FiniteBasis.Compact.equation 3).variableCount = 5 ∧
+    Equational.IsBasis (WinnerSet Role)
+      (insert (Owner.FiniteBasis.Compact.equation 3) Owner.FiniteBasis.Compact.narrow) ∧
+    ∀ (T : Equational.Theory (Owner.Symbol Unit)) n,
+      Equational.IsBasis (WinnerSet Role) T → Equational.HasVariableBound T n → 5 ≤ n :=
+  ⟨Owner.FiniteBasis.Compact.theory_ncard, Owner.FiniteBasis.Compact.variable_bound,
+    Owner.FiniteBasis.Compact.isBasis_winnerSet three a k hka,
+    Owner.FiniteBasis.Compact.narrow_bound, Owner.FiniteBasis.Compact.full_count,
+    Owner.FiniteBasis.Compact.insert_isBasis_winnerSet three a k hka,
     Owner.FourVariableObstruction.variableBound_ge_five_winnerSet three a k hka⟩
 
 /-- Two identities suffice if the number of variables is unrestricted.

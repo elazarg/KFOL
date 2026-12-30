@@ -194,8 +194,10 @@ of two fully informed players and an uninformed one.
   Reset, which keeps a unique winner and otherwise adds the fallback,
   is more tractable. Adding a single owner's guarded choice admits
   two equations, the minimum possible. Counting variables gives a
-  different minimum. Five are needed, and seven irredundant equations
-  suffice at that width. The two-equation proof uses 24 variables.
+  different minimum. Five are needed, and four irredundant equations
+  suffice at that width. In a second presentation just one equation
+  needs a fifth variable. It removes a test already made earlier
+  on the path. The two-equation proof uses 24 variables.
 * Recognition from explicit operation tables or explicit source probes
   is PSPACE-complete. With only complete canonical prime lists it is
   EXPSPACE-complete at every fixed K ≥ 3, even with bounded prime
@@ -221,7 +223,7 @@ to them. In particular the following distinctions matter.
 
 | Topic | What the Lean proofs establish | Additional written work |
 | --- | --- | --- |
-| Bases | Nonfinite basis, sharp five-variable lower bound, seven-law and minimum two-law bases | General equation-count argument and finite independence witnesses |
+| Bases | Nonfinite basis, sharp five-variable lower bound, four-law basis, a single five-variable axiom and minimum two-law basis | General equation-count argument and finite independence witnesses |
 | Table recognition | Machine-level PSPACE results for explicit inputs | Logspace refinements, the two-player classification and EXPSPACE for succinct representations |
 | Tests | Full abstraction, one-pair separation, rational membership and projected predicates | Sharp numbers of active players for arbitrary relations |
 | Comparison | Quadratic feasibility, projection inclusion and equality via actual deterministic rounds | Complexity bounds, binary reductions, arbitrary compact sets and flattening |
