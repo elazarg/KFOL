@@ -4,6 +4,7 @@ public import KFOL.Results.Certificates
 public import KFOL.Results.Algebra
 public import KFOL.Results.Games
 public import KFOL.Rounds.FullAbstraction
+public import KFOL.Rounds.Comparison.Rational
 public import KFOL.Rounds.Packing
 public import KFOL.Rounds.Public.Simplex
 public import KFOL.Definitions.PaperGames
@@ -1711,6 +1712,52 @@ theorem scalar_contextual_equivalence {Role : Type u} [Fintype Role] [DecidableE
     (G.rate = H.rate ↔ SameContextualWinners (G.game a b) (H.game a b)) ∧
     (G.rate = H.rate ↔ ContextuallyEquivalent c (G.game a b) (H.game a b)) :=
   Results.Games.scalar_full_abstraction a b c hab hac hbc G H
+
+/-! ## One-round comparison of quadratic projections -/
+
+section
+open Rounds.Game Rounds.Game.Comparison GameTheory.Languages.Bridges.FOSGToEFG
+variable {R : Type v} {V W E F : Type u} {owner : Seat ↪ R} [Fintype V]
+
+/-- Rational coefficients can be cleared without changing any projected point. -/
+theorem rational_projection (Q : E → RationalQuadratic V) (a b : V) (labels : Outside owner ↪ V)
+    (hb : ∀ r, labels r ≠ b) :
+    (RationalQuadratic.presentation Q a b labels hb).presented =
+      {x | ∃ z, (Slot.InCube z ∧ ∀ e, (Q e).eval z = 0) ∧ x = (z a, z b, fun r => z (labels r))} :=
+  RationalQuadratic.presented Q a b labels hb
+
+variable [Fintype R] [DecidableEq R] [DecidableEq V] [Fintype E] (P : Presentation owner V E)
+
+/-- All laws of the compiled deterministic round, including the exceptional law. -/
+theorem quadratic_round_laws (order : ExplicitOrder R) :
+    P.game.sequentialValues order = P.image :=
+  P.values order
+
+/-- The challenge admits a positive row share exactly on feasible systems. -/
+theorem quadratic_round_victory (order : ExplicitOrder R) :
+    owner Seat.row ∈ possibleWinners (P.game.sequentialValues order) ↔
+      ∃ z, Solution P.equations z :=
+  P.possible order
+
+variable [Fintype W] [DecidableEq W] [Fintype F] (D : Presentation owner W F)
+
+/-- Padding permits presentations with different hidden variables, even for empty projections. -/
+theorem quadratic_projection_implication (order : ExplicitOrder R) (o : R) :
+    (∀ C : Context R, C.BooleanMenus →
+      o ∈ possibleWinners ((C.fill (P.extend (Function.Embedding.inl (β := W))).game).sequentialValues order) →
+      o ∈ possibleWinners ((C.fill (D.extend (Function.Embedding.inr (α := V))).game).sequentialValues order)) ↔
+        P.presented ⊆ D.presented :=
+  P.padded_implication D order o
+
+/-- One observer with Boolean contexts detects equality of the projections. -/
+theorem quadratic_projection_equivalence (order : ExplicitOrder R) (o : R) :
+    (∀ C : Context R, C.BooleanMenus →
+      (o ∈ possibleWinners ((C.fill (P.extend (Function.Embedding.inl (β := W))).game).sequentialValues order) ↔
+       o ∈ possibleWinners ((C.fill (D.extend (Function.Embedding.inr (α := V))).game).sequentialValues order))) ↔
+        P.presented = D.presented :=
+  P.padded_equivalence D order o
+
+end
 
 end KFOL.Report
 
