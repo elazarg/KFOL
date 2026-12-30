@@ -9,6 +9,7 @@ public import KFOL.Rounds.Filtering.Witness
 public import KFOL.Rounds.Filtering.Face
 public import KFOL.Rounds.Filtering.TwoLaws
 public import KFOL.Rounds.Filtering.Segments
+public import KFOL.Rounds.Filtering.FiniteLists
 public import KFOL.Rounds.Predicates.Converse
 public import KFOL.Rounds.Size.Reconstruction
 public import KFOL.Rounds.Size.Vertex
@@ -1786,6 +1787,13 @@ theorem disclosed_finite_face (K : 3 ≤ Fintype.card R) (S : Finset (R → ℚ)
     ∃ G : Rounds.Game R, PairGate.small G ∧
       ∀ w, w ∈ G.sequentialValues order ↔ ∃ q ∈ S, ∀ x, weights w x = (q x : ℝ) :=
   in_face order K S ne nonneg total common
+
+/-- A single common positive coordinate suffices, with no restriction on the other supports. -/
+theorem disclosed_finite_positive (K : 3 ≤ Fintype.card R) {S : Set (PMF R)} {r : R}
+    (finite : S.Finite) (ne : S.Nonempty) (rat : ∀ p ∈ S, RationalLaw p)
+    (positive : ∀ p ∈ S, 0 < weights p r) :
+    ∃ G : Rounds.Game R, PairGate.small G ∧ G.sequentialValues order = S :=
+  finite_common_positive order K finite ne rat positive
 
 /-- If every law is a vertex, two active players per round force a unique law. -/
 theorem disclosed_vertex_rigidity (K : 2 ≤ Fintype.card R) {G : Rounds.Game R}

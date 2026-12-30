@@ -590,6 +590,9 @@ import all KFOL.Rounds.Filtering.Edges
 import all KFOL.Rounds.Filtering.Face
 import all KFOL.Rounds.Filtering.Family
 import all KFOL.Rounds.Filtering.Filter
+import all KFOL.Rounds.Filtering.FiniteChoice
+import all KFOL.Rounds.Filtering.FiniteGate
+import all KFOL.Rounds.Filtering.FiniteLists
 import all KFOL.Rounds.Filtering.Formula
 import all KFOL.Rounds.Filtering.Grid
 import all KFOL.Rounds.Filtering.Identification
