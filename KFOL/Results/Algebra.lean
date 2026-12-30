@@ -604,7 +604,7 @@ Every basis contains two distinct identities. -/
 theorem owner_two_equation_basis (three : Fin 3 ↪ Role) (a k : Role) (hka : k ≠ a) :
     letI := Owner.oneOwnerStructure a
     Owner.FiniteBasis.Two.theory.ncard = 2 ∧
-    Equational.HasVariableBound Owner.FiniteBasis.Two.theory 24 ∧
+    Equational.HasVariableBound Owner.FiniteBasis.Two.theory 13 ∧
     Equational.IsBasis (WinnerSet Role) Owner.FiniteBasis.Two.theory ∧
     ∀ T : Equational.Theory (Owner.Symbol Unit), Equational.IsBasis (WinnerSet Role) T →
       ∃ e ∈ T, ∃ d ∈ T, e ≠ d :=

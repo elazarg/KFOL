@@ -1,15 +1,24 @@
 module
 
 public import KFOL.Owner.Basis.CompactLaws
-public import KFOL.Owner.Basis.Two
 
 /-! # Four equations in five variables for reset and one guarded owner -/
 
 @[expose] public section
 
-namespace KFOL.Owner.FiniteBasis.Compact
-
 universe u
+
+namespace KFOL.Owner.FiniteBasis.Two
+
+variable {M : Type u} (f : M → M → M) (h : M → M → M → M)
+
+/-- The unary equation makes both modified operations idempotent. -/
+def padF (p q : M) : M := f (h p p p) (h q q q)
+def padH (p q s : M) : M := f (h p q s) (h p q s)
+
+end KFOL.Owner.FiniteBasis.Two
+
+namespace KFOL.Owner.FiniteBasis.Compact
 
 /-- A unary diagonal, projection (with modified operations), reversed
 splitting and exchange with a change of root. Each equation uses at
@@ -77,16 +86,14 @@ theorem unpad (U : ∀ x, Two.padF f h x x = x) (P : Padded f h) :
   have hh : Two.padH f h = h := by funext p q s; simp only [Two.padH, idem]
   exact ⟨idem, diag, by simpa only [Padded, hf, hh, idem] using P⟩
 
-theorem models_nine [(Equational.language (Symbol Unit)).Structure M]
-    (hm : Equational.Models theory M) : Equational.Models Nine.theory M := by
+theorem models_laws [(Equational.language (Symbol Unit)).Structure M]
+    (hm : Equational.Models theory M) : Laws (resetOperation M) (guardedOperation M) := by
   have U (x : M) : Two.padF (resetOperation M) (guardedOperation M) x x = x := by
     simpa [equation, Two.padF] using hm (equation 0) ⟨0, rfl⟩ (fun _ => x)
   have P : Padded (resetOperation M) (guardedOperation M) := by
     intro r b c t
     simpa [equation, Two.padF, Two.padH] using hm (equation 1) ⟨1, rfl⟩ ![r, r, b, t, c]
   obtain ⟨idem, diag, project⟩ := unpad _ _ U P
-  apply Nine.models_iff.mpr
-  apply Laws.recover
   refine ⟨idem, diag, project, ?_, ?_, ?_⟩
   · intro r a t c
     simpa [equation] using hm (equation 2) ⟨2, rfl⟩ ![r, a, a, t, c]
@@ -94,6 +101,10 @@ theorem models_nine [(Equational.language (Symbol Unit)).Structure M]
     simpa [equation, idem] using hm (equation 2) ⟨2, rfl⟩ ![r, a, b, t, b]
   · intro r a b c t
     simpa [equation] using hm (equation 3) ⟨3, rfl⟩ ![r, a, b, t, c]
+
+theorem models_nine [(Equational.language (Symbol Unit)).Structure M]
+    (hm : Equational.Models theory M) : Equational.Models Nine.theory M :=
+  Nine.models_iff.mpr (models_laws hm).recover
 
 private theorem mix_four (r a b c t : Four) :
     Four.guarded r (Four.reset (Four.guarded c a b)

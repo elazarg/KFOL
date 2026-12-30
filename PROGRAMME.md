@@ -15,13 +15,14 @@ a distribution at the current prior no longer describes the component.
 
 The public checkout contains the proofs in Lean, statement indexes,
 executable examples and this account of the results. The paper sources
-and reading copies live in a separate Overleaf project. The six articles
+and reading copies live in a separate Overleaf project. The seven articles
 share proofs with the technical report. Each row identifies the natural
 place to read a result.
 
 | Manuscript | Question | Main result |
 | --- | --- | --- |
 | `observation.tex` | What can one player observe? | Inclusion, tests of relations on several distributions, realization by one round and the cost of doing so |
+| `lists.tex` | Which finite sets can pairs realize? | Sharp menu bounds, a test for the boundary of a triangle and growth of the number of forced interior laws |
 | `measurement.tex` | What does it cost to learn the set? | Tree size, sharp three-player precision, and the tradeoff between noise and repeated uses |
 | `bit.tex` | What changes with a second informed player? | A comparison for finite private states and a separating test uniform over priors |
 | `basis.tex` | Can all valid equations follow from finitely many? | A grid obstruction for the core and all intermediate signatures through the full one |
@@ -115,6 +116,24 @@ equilibria of all three constructions. At the other extreme, even
 a three-player binary tree can give an extremal share of algebraic
 degree exponential in its size.
 
+The menu hierarchy continues. Prescribe n₁ ≥ n₂ ≥ n₃ ≥ 2 distinct
+points on the three open edges. A finite set containing them requires
+menus of at least n₂ and n₃ actions at the first nontrivial round.
+Those menu bounds can be attained. The two smaller edges force at
+least (2n₂−3)(2n₃−3) interior laws. When all three counts equal m,
+the least possible number of interior laws lies between 2^Ω(m^{1/3})
+and 2^O(m). Every selection of row and column laws on a forced
+subtable matters. A sequence of small blocks can give a different
+equilibrium payoff for each setting of many independent binary choices.
+
+For lists on the boundary the binary case has an exact test. With
+no vertices the list must omit at least one edge midpoint, and
+at least one open edge must have at most one point. One vertex
+permits an additional family, illustrated by the [boundary
+checker](checks/rounds/boundary.py). It also tests a construction
+for lists with at most one zero in a given coordinate, possibly
+including interior points.
+
 ### What does it cost to decide?
 
 | Explicit game trees | Possible victory | Implication and equivalence |
@@ -197,7 +216,7 @@ of two fully informed players and an uninformed one.
   different minimum. Five are needed, and four irredundant equations
   suffice at that width. In a second presentation just one equation
   needs a fifth variable. It removes a test already made earlier
-  on the path. The two-equation proof uses 24 variables.
+  on the path. The two-equation proof uses 13 variables.
 * Recognition from explicit operation tables or explicit source probes
   is PSPACE-complete. With only complete canonical prime lists it is
   EXPSPACE-complete at every fixed K ≥ 3, even with bounded prime
@@ -248,7 +267,7 @@ The order here reflects which answers would most change the picture.
    binary pair has rational equilibria on rational tables. The
    midpoint bounds and the irrational endpoints show how far this
    fact goes under composition. Even a criterion for arbitrary finite
-   rational lists would extend both classifications.
+   rational lists would extend the boundary and fixed-share tests.
 3. **Information without a fully informed pair.** Determine the
    comparison when players see incomparable partitions and no two
    can identify the state. Begin with two crossing partitions and
