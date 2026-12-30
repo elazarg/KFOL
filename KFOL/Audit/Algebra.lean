@@ -22,6 +22,10 @@ import all KFOL.Query.ZeroExtension
 import all KFOL.Algebra.FullBasis.NonfiniteBasis
 import all KFOL.Owner.FourVariableObstruction
 import all KFOL.Owner.Basis.Exchange
+import all KFOL.Owner.Basis.Nine
+import all KFOL.Owner.Basis.NineLaws
+import all KFOL.Owner.Basis.Ten
+import all KFOL.Owner.Basis.TenLaws
 import all KFOL.Algebra.AtomicDecision
 import all KFOL.Algebra.CoalitionMapsImages
 import all KFOL.AtomicLogic.Unsorted

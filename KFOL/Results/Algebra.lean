@@ -5,6 +5,7 @@ public import KFOL.Results.Certificates
 public import KFOL.Algebra.FullBasis.NonfiniteBasis
 public import KFOL.Owner.FourVariableObstruction
 public import KFOL.Owner.Basis.Exchange
+public import KFOL.Owner.Basis.Nine
 public import KFOL.Core.Cuts
 public import KFOL.Core.SourceNormalForm
 public import KFOL.Core.SourceCompatibility
@@ -551,6 +552,18 @@ theorem owner_thirty_six_equation_basis (three : Fin 3 ↪ Role) (a k : Role) (h
   ⟨Owner.FiniteBasis.FiveVariables.theory_ncard,
     fun i => Owner.FiniteBasis.FiveVariables.variable_bound _ ⟨i, rfl⟩,
     Owner.FiniteBasis.FiveVariables.isBasis_winnerSet three a k hka,
+    Owner.FourVariableObstruction.variableBound_ge_five_winnerSet three a k hka⟩
+
+/-- Nine identities suffice for one guarded owner. The variable bound is sharp. -/
+theorem owner_nine_equation_basis (three : Fin 3 ↪ Role) (a k : Role) (hka : k ≠ a) :
+    letI := Owner.oneOwnerStructure a
+    Owner.FiniteBasis.Nine.theory.ncard = 9 ∧
+    Equational.HasVariableBound Owner.FiniteBasis.Nine.theory 5 ∧
+    Equational.IsBasis (WinnerSet Role) Owner.FiniteBasis.Nine.theory ∧
+    ∀ (T : Equational.Theory (Owner.Symbol Unit)) n,
+      Equational.IsBasis (WinnerSet Role) T → Equational.HasVariableBound T n → 5 ≤ n :=
+  ⟨Owner.FiniteBasis.Nine.theory_ncard, Owner.FiniteBasis.Nine.variable_bound,
+    Owner.FiniteBasis.Nine.isBasis_winnerSet three a k hka,
     Owner.FourVariableObstruction.variableBound_ge_five_winnerSet three a k hka⟩
 
 /-- The six-element witness satisfies the entire four-variable theory and
