@@ -228,6 +228,11 @@ of two fully informed players and an uninformed one.
   omitting any one input restores the missing observation. Counting
   equations separately, the minimum is m+1 with reset and max(2,m)
   without it. Removing reset leaves the variable bound unchanged.
+  The [counting argument](KFOL/Equational/Rooted/Single.lean)
+  works for a wider class of algebras. Combine equations with a common
+  root using a binary term. For the lower bound let each operation
+  return its root input with an optional bit flip. Every equation
+  gives one parity condition. Idempotence forces all flips to be off.
 * Recognition from explicit operation tables or explicit source probes
   is PSPACE-complete. With only complete canonical prime lists it is
   EXPSPACE-complete at every fixed K ≥ 3, even with bounded prime
@@ -253,7 +258,7 @@ to them. In particular the following distinctions matter.
 
 | Topic | What the Lean proofs establish | Additional written work |
 | --- | --- | --- |
-| Bases | Nonfinite basis, exact variable bounds for reset with any nonempty set of guarded owners, four-law and minimum two-law presentations with one owner | Removing reset, general equation counts and finite independence witnesses |
+| Bases | Nonfinite basis, exact variable and equation counts with and without reset, four-law and minimum two-law presentations with one owner | Finite independence witnesses, the integral determinant consequence of the counting argument |
 | Table recognition | Machine-level PSPACE results for explicit inputs | Logspace refinements, the two-player classification and EXPSPACE for succinct representations |
 | Tests | Full abstraction, one-pair separation, rational membership and projected predicates | Sharp numbers of active players for arbitrary relations |
 | Comparison | Quadratic feasibility, projection inclusion and equality via actual deterministic rounds | Complexity bounds, binary reductions, arbitrary compact sets and flattening |

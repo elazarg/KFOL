@@ -4,7 +4,7 @@ public import KFOL.Definitions.PaperAlgebra
 public import KFOL.Results.Certificates
 public import KFOL.Algebra.FullBasis.NonfiniteBasis
 public import KFOL.Owner.FourVariableObstruction
-public import KFOL.Owner.Several.Basis
+public import KFOL.Owner.Several.Count
 public import KFOL.Owner.Basis.Exchange
 public import KFOL.Owner.Basis.OneWide
 public import KFOL.Owner.Basis.Minimum
@@ -624,6 +624,13 @@ theorem guarded_variable_minimum {D : Type v} [Fintype Role] [Fintype D] [Nonemp
     ∀ (T : Equational.Theory (Owner.Symbol D)) n, Equational.IsBasis (WinnerSet Role) T →
       Equational.HasVariableBound T n → w ≤ n :=
   Owner.Several.sharp ι three
+
+/-- Counting equations separately allows a different basis. -/
+theorem guarded_equation_minimum {D : Type v} [Fintype Role] [Fintype D] [Nonempty D]
+    (ι : D ↪ Role) (three : Fin 3 ↪ Role) :
+    letI := (Owner.Several.players ι).model
+    Equational.Rooted.Minimum (Owner.Symbol D) (WinnerSet Role) (Fintype.card D + 1) :=
+  Owner.Several.count ι three
 
 /-- The six-element witness satisfies the entire four-variable theory and
 fails a valid five-variable action law. -/

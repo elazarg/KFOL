@@ -13,6 +13,7 @@ import all KFOL.Reductions.RawSubsignature
 import all KFOL.Reductions.Circuits
 import all KFOL.Owner.ObservationCompilation
 import all KFOL.Reset.Realizability.Records
+import all KFOL.Reset.Minimum
 import all KFOL.Reductions.Circuits.LargeTables.Succinctness
 import all KFOL.Algebra.ChoiceSupport
 import all KFOL.Definitions.PaperAlgebra
@@ -31,7 +32,11 @@ import all KFOL.Owner.Basis.TenLaws
 import all KFOL.Owner.Basis.Two
 import all KFOL.Owner.Basis.TwoLaws
 import all KFOL.Owner.Several.Actions
+import all KFOL.Owner.Several.Bare
+import all KFOL.Owner.Several.BareBasis
+import all KFOL.Owner.Several.BareCount
 import all KFOL.Owner.Several.Basis
+import all KFOL.Owner.Several.Count
 import all KFOL.Owner.Several.Cut
 import all KFOL.Owner.Several.Five
 import all KFOL.Owner.Several.Labels
@@ -50,6 +55,14 @@ import all KFOL.Owner.Several.Transfer
 import all KFOL.Owner.Several.Tree
 import all KFOL.Owner.Several.Witness
 import all KFOL.Equational.FiniteTables
+import all KFOL.Equational.Rooted.Basic
+import all KFOL.Equational.Rooted.Chain
+import all KFOL.Equational.Rooted.Combined
+import all KFOL.Equational.Rooted.Diagonals
+import all KFOL.Equational.Rooted.Factors
+import all KFOL.Equational.Rooted.Lower
+import all KFOL.Equational.Rooted.Single
+import all KFOL.Equational.Rooted.Upper
 import all KFOL.Algebra.AtomicDecision
 import all KFOL.Algebra.CoalitionMapsImages
 import all KFOL.AtomicLogic.Unsorted

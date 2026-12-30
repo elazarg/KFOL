@@ -27,15 +27,18 @@ theorem five_le (three : Fin 3 ↪ R) : 5 ≤ width ι := by
 
 variable [Fintype D]
 
-theorem finite_signature (D : Type*) [Fintype D] : Finite (Σ k, Symbol D k) := by
-  let g : Option D → (Σ k, Symbol D k)
+def symbols (D : Type*) : (Σ k, Symbol D k) ≃ Option D where
+  toFun := fun ⟨_,f⟩ => match f with
+    | .reset => none
+    | .guarded j => some j
+  invFun
     | none => ⟨2,.reset⟩
     | some j => ⟨3,.guarded j⟩
-  apply Finite.of_surjective g
-  rintro ⟨k,t⟩
-  cases t with
-  | reset => exact ⟨none,rfl⟩
-  | guarded d => exact ⟨some d,rfl⟩
+  left_inv := by rintro ⟨k,f⟩; cases f <;> rfl
+  right_inv := by intro i; cases i <;> rfl
+
+theorem finite_signature (D : Type*) [Fintype D] : Finite (Σ k, Symbol D k) :=
+  Finite.of_equiv (Option D) (symbols D).symm
 
 theorem upper [Nonempty D] (three : Fin 3 ↪ R) :
     letI := (players ι).model

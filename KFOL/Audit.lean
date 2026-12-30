@@ -443,6 +443,14 @@ import all KFOL.Equational.Logic
 import all KFOL.Equational.Native
 import all KFOL.Equational.Preservation
 import all KFOL.Equational.FiniteTables
+import all KFOL.Equational.Rooted.Basic
+import all KFOL.Equational.Rooted.Chain
+import all KFOL.Equational.Rooted.Combined
+import all KFOL.Equational.Rooted.Diagonals
+import all KFOL.Equational.Rooted.Factors
+import all KFOL.Equational.Rooted.Lower
+import all KFOL.Equational.Rooted.Single
+import all KFOL.Equational.Rooted.Upper
 import all KFOL.Owner
 import all KFOL.Owner.Basic
 import all KFOL.Owner.Basis
@@ -478,7 +486,11 @@ import all KFOL.Owner.Public
 import all KFOL.Owner.Saturation
 import all KFOL.Owner.Separation
 import all KFOL.Owner.Several.Actions
+import all KFOL.Owner.Several.Bare
+import all KFOL.Owner.Several.BareBasis
+import all KFOL.Owner.Several.BareCount
 import all KFOL.Owner.Several.Basis
+import all KFOL.Owner.Several.Count
 import all KFOL.Owner.Several.Cut
 import all KFOL.Owner.Several.Five
 import all KFOL.Owner.Several.Labels
@@ -559,6 +571,7 @@ import all KFOL.Reset.Antimatroid.Synthesis
 import all KFOL.Reset.Antimatroid.Term
 import all KFOL.Reset.Basic
 import all KFOL.Reset.Basis
+import all KFOL.Reset.Minimum
 import all KFOL.Reset.Basis.Coverage
 import all KFOL.Reset.Basis.Laws
 import all KFOL.Reset.Basis.NormalForm

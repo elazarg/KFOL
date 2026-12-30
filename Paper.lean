@@ -442,6 +442,13 @@ theorem guarded_variable_minimum {D : Type v} [Fintype Role] [Fintype D] [Nonemp
       Equational.HasVariableBound T n → w ≤ n :=
   Results.Algebra.guarded_variable_minimum ι three
 
+/-- Counting equations separately allows a different basis. -/
+theorem guarded_equation_minimum {D : Type v} [Fintype Role] [Fintype D] [Nonempty D]
+    (ι : D ↪ Role) (three : Fin 3 ↪ Role) :
+    letI := (Owner.Several.players ι).model
+    Equational.Rooted.Minimum (Owner.Symbol D) (WinnerSet Role) (Fintype.card D + 1) :=
+  Results.Algebra.guarded_equation_minimum ι three
+
 theorem joint_owner_observation_failure (a b c : Role) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
     ∃ s t : Owner.Term Role (Fin 4), s.OwnersIn (fun r => r = a ∨ r = b) ∧
       t.OwnersIn (fun r => r = a ∨ r = b) ∧

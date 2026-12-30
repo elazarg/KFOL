@@ -2,6 +2,8 @@ module
 
 public import KFOL.Results.Certificates
 public import KFOL.Results.Algebra
+public import KFOL.Reset.Minimum
+public import KFOL.Owner.Several.BareCount
 public import KFOL.Results.Games
 public import KFOL.Rounds.FullAbstraction
 public import KFOL.Rounds.Comparison.Rational
@@ -950,6 +952,43 @@ theorem core_variable_bound_obstruction : ∀ {Role : Type u} [DecidableEq Role]
     (∀ T : Equational.Theory (Equational.CoreSymbol Role),
       Equational.IsBasis (WinnerSet Role) T → ∃ e ∈ T, Fintype.card Role + 1 ≤ e.variableCount) :=
   @KFOL.Results.core_variable_bound_obstruction
+
+/-- `owner:thm:two-laws` for reset alone. -/
+theorem reset_equation_minimum {Role : Type u} (three : Fin 3 ↪ Role) :
+    letI := Reset.structureOf (WinnerSet.reset (Role := Role))
+    Equational.Rooted.Minimum Reset.Symbol (WinnerSet Role) 2 :=
+  Reset.minimum_count three
+
+/-- `owner:thm:several` in the smaller language. -/
+theorem guards_without_reset_variables {Role : Type u} {D : Type v}
+    [Fintype D] [Nonempty D] [Fintype Role] (ι : D ↪ Role) (three : Fin 3 ↪ Role) :
+    letI := Owner.Several.Bare.reduced (Owner.Several.players ι)
+    let w := Owner.Several.width ι
+    (∃ T : Equational.Theory (Owner.Several.Bare.Guard D),
+      T.Finite ∧ Equational.IsBasis (WinnerSet Role) T ∧ Equational.HasVariableBound T w) ∧
+    ∀ (T : Equational.Theory (Owner.Several.Bare.Guard D)) n, Equational.IsBasis (WinnerSet Role) T →
+      Equational.HasVariableBound T n → w ≤ n :=
+  Owner.Several.Bare.sharp ι three
+
+theorem guards_without_reset_equations {Role : Type u} {D : Type v}
+    [Fintype D] [Nonempty D] [Fintype Role] (ι : D ↪ Role) (three : Fin 3 ↪ Role) :
+    letI := Owner.Several.Bare.reduced (Owner.Several.players ι)
+    Equational.Rooted.Minimum (Owner.Several.Bare.Guard D) (WinnerSet Role)
+      (max 2 (Fintype.card D)) :=
+  Owner.Several.Bare.count ι three
+
+open Equational Equational.Rooted in
+/-- `owner:prop:minimum-general`. The extra condition is needed only
+to sharpen the lower bound when there is one basic operation. -/
+theorem rooted_equation_bounds {σ : ℕ → Type u} [Finite (Op σ)] [Nonempty (Op σ)]
+    {M : Type v} [(language σ).Structure M] {P : Product σ} (law : P.Laws M)
+    (pres : Preserves P.port M) (fb : HasFiniteBasis σ M) :
+    (∃ T : Theory σ, T.Finite ∧ IsBasis M T ∧ T.ncard ≤ max 2 (Nat.card (Op σ))) ∧
+    (∀ T : Theory σ, T.Finite → IsBasis M T → Nat.card (Op σ) ≤ T.ncard) ∧
+    ((2 ≤ Nat.card (Op σ) ∨ Regular σ M ∧ ∃ k, 2 ≤ k ∧ Nonempty (σ k)) →
+      Minimum σ M (max 2 (Nat.card (Op σ)))) :=
+  ⟨Equational.Rooted.upper law pres fb,
+    fun _ => Equational.Rooted.lower P.port law.idem pres,Equational.Rooted.minimum law pres fb⟩
 
 /-- `owner:thm:no-four-variable-basis`: the concrete local obstruction. -/
 theorem owner_four_variable_obstruction :
