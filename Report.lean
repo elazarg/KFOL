@@ -15,6 +15,7 @@ public import KFOL.Rounds.Size.GridLower
 public import KFOL.Rounds.Size.DigitBounds
 public import KFOL.Rounds.Size.FibonacciLower
 public import KFOL.Rounds.Size.FibonacciUpper
+public import KFOL.Rounds.Size.FourLower
 public import KFOL.Rounds.Packing
 public import KFOL.Rounds.Public.Simplex
 public import KFOL.Definitions.PaperGames
@@ -1938,6 +1939,17 @@ theorem disclosed_three_forced_denominator (order : ExplicitOrder R) {G : Rounds
     (card : Fintype.card R ≤ 3) (hg : small G) (unique : G.sequentialValues order = {p}) :
     ∃ d : ℕ, 0 < d ∧ d ≤ 2^(Nat.fib (pairs G+4)-3) ∧ ∀ i, OnGrid d (weights p i) :=
   Rounds.Game.Size.three_forced_denominator order card hg unique
+
+/-- Four players can double the number of bits per simultaneous pair, up to a fixed shift. -/
+theorem disclosed_four_digit_lower {i j k l : R}
+    (ij : i ≠ j) (ik : i ≠ k) (il : i ≠ l) (jk : j ≠ k) (jl : j ≠ l) (kl : k ≠ l) :
+    ∃ C : ℕ, ∀ n : ℕ, ∃ G : Rounds.Game R, ∃ p, small G ∧
+      pairs G = C+n ∧ nodes G = 4*(C+n)+1 ∧
+      (∀ order : ExplicitOrder R, G.sequentialValues order = {p}) ∧
+      (∀ x, x = i ∨ x = j ∨ x = k ∨ x = l → 1/100 ≤ weights p x) ∧
+      ∃ x, (x = i ∨ x = j ∨ x = k ∨ x = l) ∧
+        ∃ d, Lowest (weights p x) d ∧ 2^(2^n) ≤ d :=
+  Rounds.Game.Size.four_digit_lower ij ik il jk jl kl
 
 end LotterySize
 

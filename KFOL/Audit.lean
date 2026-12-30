@@ -713,6 +713,15 @@ import all KFOL.Rounds.Size.FibonacciBounds
 import all KFOL.Rounds.Size.FibonacciGate
 import all KFOL.Rounds.Size.FibonacciLower
 import all KFOL.Rounds.Size.FibonacciUpper
+import all KFOL.Rounds.Size.FourGate
+import all KFOL.Rounds.Size.FourGrowth
+import all KFOL.Rounds.Size.FourLarge
+import all KFOL.Rounds.Size.FourLaw
+import all KFOL.Rounds.Size.FourLower
+import all KFOL.Rounds.Size.FourReduction
+import all KFOL.Rounds.Size.FourSmall
+import all KFOL.Rounds.Size.FourTransition
+import all KFOL.Rounds.Size.FourVector
 import all KFOL.Rounds.Size.Grid
 import all KFOL.Rounds.Size.GridLower
 import all KFOL.Rounds.Size.Height
