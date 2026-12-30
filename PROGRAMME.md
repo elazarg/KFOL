@@ -15,13 +15,14 @@ a distribution at the current prior no longer describes the component.
 
 The public checkout contains the proofs in Lean, statement indexes,
 executable examples and this account of the results. The paper sources
-and reading copies live in a separate Overleaf project. The seven articles
+and reading copies live in a separate Overleaf project. The eight articles
 share proofs with the technical report. Each row identifies the natural
 place to read a result.
 
 | Manuscript | Question | Main result |
 | --- | --- | --- |
 | `observation.tex` | What can one player observe? | Inclusion, tests of relations on several distributions, realization by one round and the cost of doing so |
+| `algebraic.tex` | What can two movers at a time produce? | Complete ranges for one player's winning probability, sets on an edge, algebraic pairs and triples, and exact comparisons of sums |
 | `lists.tex` | Which finite sets can pairs realize? | Sharp menu bounds, minimal lists for three fair draws, boundary lists and growth of the number of forced interior laws |
 | `measurement.tex` | What does it cost to learn the set? | Tree size, sharp three-player precision, and the tradeoff between noise and repeated uses |
 | `bit.tex` | What changes with a second informed player? | A comparison for finite private states and a separating test uniform over priors |
@@ -109,11 +110,55 @@ Two distinct certain wins force a nontrivial segment of laws starting
 at one of them. If nobody else can win, they force
 [the whole edge](KFOL/Rounds/Filtering/WholeEdge.lean).
 
-In the other direction, binary pairs realize every
-nonempty finite list of rational laws that pay some one player
-positively throughout. There is a classification for all rational
-triples and a second one for lists where each player's nonzero share
-is fixed. The latter depends only on which players are paid together.
+### What can the chances of a single player be?
+
+Suppose only two players ever win. The first can have exactly
+two chances of winning, $1/2$ and $1/\sqrt{2}$. The second
+chance can be irrational even though every round has a rational
+equilibrium whenever its entries are rational. Replace $1/2$ by
+zero and the pair is impossible. If a third player can win too,
+the same pair of chances becomes possible again.
+
+For one player's probabilities in $[0,1]$ the complete answer is **any finite
+union of closed intervals with algebraic endpoints, provided the
+union contains a rational number below one**, and also the singleton $\{1\}$.
+Intervals may be singletons. Three players and binary choices
+suffice. If only the first two can win, a set with several points
+needs a rational point strictly inside the edge, and a set with
+both endpoints must fill the edge. These conditions suffice too.
+
+The key is a change of partner. Start by letting one player tie
+between two lotteries, so that a share $x$ ranges over an interval.
+A pair can act twice and exactly undo the change in one share.
+Changing the partner halfway through a sequence of six rounds
+restores $x$ and adds a multiple of $1/(x-p)$, plus a constant,
+to a second share. Repeat for each pole of a rational function.
+A public decision then tests the sign of a polynomial at $x$.
+Every real algebraic number of degree $d$ in the unit interval
+can be the smallest or largest chance, using at most $6d$ simultaneous
+rounds with rational lotteries. In the opposite direction, the
+degree of an extremal probability can be exponential in tree size.
+The [exact examples](checks/rounds/algebraic.py) check the changes
+of coordinates, the next selection step and the sum comparison.
+
+### Which finite lists can pairs produce?
+
+When two players are paid throughout, they can both be given an
+exit. The smallest probability each can earn by leaving specifies
+a threshold. This lets a three-player game adjoin any one
+algebraic law. More generally two distinct laws in any number
+$K\ge3$ of players are realizable together exactly when both
+are algebraic, one is a rational nonvertex, and their supports
+meet if either law is irrational.
+
+Binary pairs realize every nonempty finite list of rational laws
+that pay some one player positively throughout. In three players
+there are exact tests for algebraic lists with such a player and
+for all algebraic triples. Ties between irrational laws can force
+extra outcomes. In the exceptional case of the common-player test
+four edge points require at least eight laws in total, a sharp
+bound. For rational lists in which each player's nonzero share is
+fixed there is a test depending only on who is paid together.
 
 For example, the three edge midpoints of a triangle cannot be the
 entire set. How many other laws must be admitted? Four with two
@@ -130,9 +175,6 @@ solutions have seven or eight laws. The seven-law solutions form a
 one-parameter family. The two extra edge points lie symmetrically
 about one midpoint, and the two interior points are on the symmetry
 axis. There are also eight-law solutions that need every entry.
-
-Even a three-player binary tree can give an extremal share of
-algebraic degree exponential in its size.
 
 The menu hierarchy continues. Prescribe n₁ ≥ n₂ ≥ n₃ ≥ 2 distinct
 points on the three open edges. A finite set containing them requires
@@ -190,8 +232,12 @@ The fixed-dimensional projection problems are in Π₂ℝ and are each
 arbitrary menus, a third player can challenge a false equation. The
 law produced by a challenge is common to both games, so the comparison
 still works for an empty projection. Even with binary pairs and three
-players, comparing a sum of square roots with an integer reduces to
-each decision problem.
+players, comparing a sum of real algebraic numbers in the unit
+interval with a rational threshold reduces to each decision problem
+and to uniqueness of the law. Give each number by a dense squarefree
+polynomial and a rational isolating interval. One polynomial-time
+construction has just two possible answers, a fixed singleton and
+the same singleton with the equal split added.
 
 ## Measuring an unknown game
 
@@ -305,7 +351,8 @@ to them. In particular the following distinctions matter.
 | Table recognition | Machine-level PSPACE results for explicit inputs | Logspace refinements, the two-player classification and EXPSPACE for succinct representations |
 | Tests | Full abstraction, one-pair separation, rational membership and projected predicates | Sharp numbers of active players for arbitrary relations |
 | Comparison | Quadratic feasibility, projection inclusion and equality via actual deterministic rounds | Complexity bounds, binary reductions, arbitrary compact sets and flattening |
-| Measurement | Finite precision and lottery bounds, filtering, rational witnesses, edges and lists with a common positive coordinate | List criteria, sharp asymptotic costs and noisy coding |
+| Realization by pairs | Filtering, rational witnesses, the whole edge and rational lists paying one player throughout | Algebraic extrema, ranges and insertion, sum comparisons, finite list criteria and menu bounds |
+| Measurement | Finite precision and lottery bounds | Sharp asymptotic costs and noisy coding |
 | Private information | The disclosed recursion without a persistent state | Likelihood data, separation and partial signals |
 
 The exact example scripts use integer and rational arithmetic.
@@ -322,11 +369,10 @@ The order here reflects which answers would most change the picture.
    A solution transfers directly to three-player comparison. Binary
    input games present a second problem even for possible victory.
 2. **Two players moving together.** Characterize which compact sets
-   occur when every round has at most two active players. A single
-   binary pair has rational equilibria on rational tables. The
-   midpoint bounds and the irrational endpoints show how far this
-   fact goes under composition. Even a criterion for arbitrary finite
-   rational lists would extend the boundary and fixed-share tests.
+   occur when every round has at most two active players. The range
+   of a single probability is settled. Which pairs of coordinates
+   can vary together? For finite rational lists, the outstanding
+   vertex case concerns two particular incident edges.
 3. **Information without a fully informed pair.** Determine the
    comparison when players see incomparable partitions and no two
    can identify the state. Begin with two crossing partitions and
