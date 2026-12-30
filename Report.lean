@@ -8,6 +8,7 @@ public import KFOL.Rounds.Comparison.Rational
 public import KFOL.Rounds.Filtering.Witness
 public import KFOL.Rounds.Filtering.Face
 public import KFOL.Rounds.Filtering.TwoLaws
+public import KFOL.Rounds.Filtering.Segments
 public import KFOL.Rounds.Predicates.Converse
 public import KFOL.Rounds.Size.Reconstruction
 public import KFOL.Rounds.Size.Vertex
@@ -1791,6 +1792,21 @@ theorem disclosed_vertex_rigidity (K : 2 ≤ Fintype.card R) {G : Rounds.Game R}
     (two : Vertices.TwoActive G) (pure : Vertices.Pure (G.sequentialValues order)) :
     ∃ x, G.sequentialValues order = {PMF.pure x} :=
   Vertices.singleton order K two pure
+
+/-- Two distinct certain winners force a line segment from at least one of them. -/
+theorem disclosed_vertex_segment {G : Rounds.Game R} {w z : R}
+    (two : Vertices.TwoActive G) (wz : w ≠ z)
+    (first : PMF.pure w ∈ G.sequentialValues order)
+    (second : PMF.pure z ∈ G.sequentialValues order) :
+    Vertices.StartsSegment (G.sequentialValues order) (PMF.pure w) ∨
+    Vertices.StartsSegment (G.sequentialValues order) (PMF.pure z) :=
+  Vertices.segment order two wz first second
+
+/-- In particular even a finite list of additional laws cannot accommodate two vertices. -/
+theorem disclosed_finite_vertices {G : Rounds.Game R}
+    (two : Vertices.TwoActive G) (finite : (G.sequentialValues order).Finite) :
+    {w : R | PMF.pure w ∈ G.sequentialValues order}.Subsingleton :=
+  Vertices.finite_vertices order two finite
 
 /-- Two distinct rational laws can occur alone exactly when one is a nonvertex. -/
 theorem disclosed_two_laws (K : 3 ≤ Fintype.card R) {p q : PMF R} (diff : p ≠ q)

@@ -584,6 +584,9 @@ import all KFOL.Rounds.Correspondence
 import all KFOL.Rounds.DecisionSites
 import all KFOL.Rounds.Disclosure
 import all KFOL.Rounds.Filtering.Coordinates
+import all KFOL.Rounds.Filtering.Corner
+import all KFOL.Rounds.Filtering.Crossing
+import all KFOL.Rounds.Filtering.Edges
 import all KFOL.Rounds.Filtering.Face
 import all KFOL.Rounds.Filtering.Family
 import all KFOL.Rounds.Filtering.Filter
@@ -592,6 +595,7 @@ import all KFOL.Rounds.Filtering.Grid
 import all KFOL.Rounds.Filtering.Identification
 import all KFOL.Rounds.Filtering.Lines
 import all KFOL.Rounds.Filtering.Perfect
+import all KFOL.Rounds.Filtering.Segments
 import all KFOL.Rounds.Filtering.Side
 import all KFOL.Rounds.Filtering.Stage
 import all KFOL.Rounds.Filtering.TwoLaws
