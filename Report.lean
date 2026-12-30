@@ -7,6 +7,8 @@ public import KFOL.Rounds.FullAbstraction
 public import KFOL.Rounds.Comparison.Rational
 public import KFOL.Rounds.Filtering.Witness
 public import KFOL.Rounds.Filtering.Face
+public import KFOL.Rounds.Filtering.TwoLaws
+public import KFOL.Rounds.Predicates.Converse
 public import KFOL.Rounds.Packing
 public import KFOL.Rounds.Public.Simplex
 public import KFOL.Definitions.PaperGames
@@ -1777,6 +1779,19 @@ theorem disclosed_finite_face (K : 3 ≤ Fintype.card R) (S : Finset (R → ℚ)
       ∀ w, w ∈ G.sequentialValues order ↔ ∃ q ∈ S, ∀ x, weights w x = (q x : ℝ) :=
   in_face order K S ne nonneg total common
 
+/-- If every law is a vertex, two active players per round force a unique law. -/
+theorem disclosed_vertex_rigidity (K : 2 ≤ Fintype.card R) {G : Rounds.Game R}
+    (two : Vertices.TwoActive G) (pure : Vertices.Pure (G.sequentialValues order)) :
+    ∃ x, G.sequentialValues order = {PMF.pure x} :=
+  Vertices.singleton order K two pure
+
+/-- Two distinct rational laws can occur alone exactly when one is a nonvertex. -/
+theorem disclosed_two_laws (K : 3 ≤ Fintype.card R) {p q : PMF R} (diff : p ≠ q)
+    (hp : RationalLaw p) (hq : RationalLaw q) :
+    (∃ G : Rounds.Game R, Vertices.TwoActive G ∧ G.sequentialValues order = {p,q}) ↔
+      (∀ x, p ≠ PMF.pure x) ∨ (∀ x, q ≠ PMF.pure x) :=
+  two_laws_iff order K diff hp hq
+
 include ij ik jk
 
 /-- All winner shares, including those of players who do not coordinate. -/
@@ -1810,6 +1825,27 @@ theorem disclosed_deletions (C : Context R) (o : R) (S : Finset (Sym R n)) :
   critical_card_le order ij ik jk C o S
 
 end
+
+open Rounds.Game Rounds.Game.Predicates GameTheory.Languages.Bridges.FOSGToEFG in
+/-- An experiment asks a rational semialgebraic question about independently selected
+laws. Each labelled occurrence can be supplied by a different game. -/
+theorem disclosed_semialgebraic_test {R H : Type u} [Fintype R] [Fintype H]
+    [DecidableEq R] [Nonempty H] {S : (H × R → ℝ) → Prop}
+    (h : Predicates.Semialgebraic S) (K : 3 ≤ Fintype.card R) (o : R) :
+    ∃ C : OneRoundContext R H, ∀ (G : H → Rounds.Game R) (order : ExplicitOrder R),
+      o ∈ possibleWinners ((C.fill G).sequentialValues order) ↔
+        ∃ q : H → PMF R, (∀ h, q h ∈ (G h).sequentialValues order) ∧ S (coordinates q) :=
+  h.realize K o
+
+open Rounds.Game Rounds.Game.Predicates GameTheory.Languages.Bridges.FOSGToEFG in
+/-- Exact characterization via finite cube projections. No quantifier elimination is required. -/
+theorem disclosed_projected_questions {R H : Type u} [Fintype R] [Fintype H] [DecidableEq R]
+    [Nonempty H] (K : 3 ≤ Fintype.card R) (o : R) (F : (H → Rounds.Game R) → Prop) :
+    (∃ C : Template R H, C.once ∧ ∀ (G : H → Rounds.Game R) (order : ExplicitOrder R),
+      F G ↔ o ∈ possibleWinners ((C.fill G).sequentialValues order)) ↔
+    ∃ S : (H × R → ℝ) → Prop, Projected S ∧ ∀ (G : H → Rounds.Game R) (order : ExplicitOrder R),
+      F G ↔ ∃ q : H → PMF R, (∀ h, q h ∈ (G h).sequentialValues order) ∧ S (coordinates q) :=
+  expressible_iff K o F
 
 end KFOL.Report
 

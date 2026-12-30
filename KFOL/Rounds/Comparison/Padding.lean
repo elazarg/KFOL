@@ -21,6 +21,7 @@ variable {V W E F : Type u} {R : Type v} {owner : Seat ↪ R}
 variable [Fintype V] [Fintype W] [DecidableEq W]
 
 namespace Quadratic
+variable {W : Type v} [Fintype W] [DecidableEq W]
 
 /-- Reindex coefficients, collecting all terms with the same new index. -/
 def collect (i : V → W) (c : V → ℤ) (b : W) : ℤ :=
