@@ -430,6 +430,18 @@ theorem owner_two_equation_basis (three : Fin 3 ↪ Role) (a k : Role) (hka : k 
       ∃ e ∈ T, ∃ d ∈ T, e ≠ d :=
   Results.Algebra.owner_two_equation_basis three a k hka
 
+/-- `owner:thm:basis-main`, `owner:thm:several`. The finite upper
+bound and lower bound over arbitrary bases are taken separately. -/
+theorem guarded_variable_minimum {D : Type v} [Fintype Role] [Fintype D] [Nonempty D]
+    (ι : D ↪ Role) (three : Fin 3 ↪ Role) :
+    letI := (Owner.Several.players ι).model
+    let w := Owner.Several.width ι
+    (∃ T : Equational.Theory (Owner.Symbol D), T.Finite ∧ Equational.IsBasis (WinnerSet Role) T ∧
+      Equational.HasVariableBound T w) ∧
+    ∀ (T : Equational.Theory (Owner.Symbol D)) n, Equational.IsBasis (WinnerSet Role) T →
+      Equational.HasVariableBound T n → w ≤ n :=
+  Results.Algebra.guarded_variable_minimum ι three
+
 theorem joint_owner_observation_failure (a b c : Role) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
     ∃ s t : Owner.Term Role (Fin 4), s.OwnersIn (fun r => r = a ∨ r = b) ∧
       t.OwnersIn (fun r => r = a ∨ r = b) ∧

@@ -220,7 +220,9 @@ of two fully informed players and an uninformed one.
 * More generally, choose any m ≥ 1 owners whose guarded choices are
   available. Every such algebra has a finite basis. As long as two
   or more players lack a guard, five variables still suffice. With
-  one or none left the minimum jumps to **2K+2**. A pair of stars,
+  one or none left the minimum jumps to **2K+2**. The [Lean
+  proof](KFOL/Owner/Several/Basis.lean) builds a separating assignment
+  by testing small sets of inputs. A pair of stars,
   one for each possible source of a win, witnesses the jump. The
   [finite checks](checks/algebra/guarded_width.py) illustrate why
   omitting any one input restores the missing observation. Counting
@@ -251,7 +253,7 @@ to them. In particular the following distinctions matter.
 
 | Topic | What the Lean proofs establish | Additional written work |
 | --- | --- | --- |
-| Bases | Nonfinite basis, sharp five-variable lower bound, four-law basis, a single five-variable axiom and minimum two-law basis | Several-owner classification, general equation-count argument and finite independence witnesses |
+| Bases | Nonfinite basis, exact variable bounds for reset with any nonempty set of guarded owners, four-law and minimum two-law presentations with one owner | Removing reset, general equation counts and finite independence witnesses |
 | Table recognition | Machine-level PSPACE results for explicit inputs | Logspace refinements, the two-player classification and EXPSPACE for succinct representations |
 | Tests | Full abstraction, one-pair separation, rational membership and projected predicates | Sharp numbers of active players for arbitrary relations |
 | Comparison | Quadratic feasibility, projection inclusion and equality via actual deterministic rounds | Complexity bounds, binary reductions, arbitrary compact sets and flattening |

@@ -4,6 +4,7 @@ public import KFOL.Definitions.PaperAlgebra
 public import KFOL.Results.Certificates
 public import KFOL.Algebra.FullBasis.NonfiniteBasis
 public import KFOL.Owner.FourVariableObstruction
+public import KFOL.Owner.Several.Basis
 public import KFOL.Owner.Basis.Exchange
 public import KFOL.Owner.Basis.OneWide
 public import KFOL.Owner.Basis.Minimum
@@ -611,6 +612,18 @@ theorem owner_two_equation_basis (three : Fin 3 ↪ Role) (a k : Role) (hka : k 
   ⟨Owner.FiniteBasis.Two.theory_ncard, Owner.FiniteBasis.Two.variable_bound,
     Owner.FiniteBasis.Two.isBasis_winnerSet three a k hka,
     fun _ => Owner.FiniteBasis.Two.two_members_winnerSet three a k hka⟩
+
+/-- Five variables suffice until fewer than two players lack guards.
+The minimum then jumps to twice the player count plus two. -/
+theorem guarded_variable_minimum {D : Type v} [Fintype Role] [Fintype D] [Nonempty D]
+    (ι : D ↪ Role) (three : Fin 3 ↪ Role) :
+    letI := (Owner.Several.players ι).model
+    let w := Owner.Several.width ι
+    (∃ T : Equational.Theory (Owner.Symbol D), T.Finite ∧ Equational.IsBasis (WinnerSet Role) T ∧
+      Equational.HasVariableBound T w) ∧
+    ∀ (T : Equational.Theory (Owner.Symbol D)) n, Equational.IsBasis (WinnerSet Role) T →
+      Equational.HasVariableBound T n → w ≤ n :=
+  Owner.Several.sharp ι three
 
 /-- The six-element witness satisfies the entire four-variable theory and
 fails a valid five-variable action law. -/
