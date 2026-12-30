@@ -160,55 +160,12 @@ def check_menus(m):
     print(f"{m}x{m}: {count} tables, {3*m} boundary laws, {interior} interior.")
 
 
-def inverse_blocks(rhs, transpose=False):
-    """Solve the block triangular system with diagonal J-I and link e1 e2'."""
-    assert len(rhs) % 3 == 0
-    starts = list(range(0, len(rhs), 3))
-    out = [F(0)] * len(rhs)
-    source, target = (1, 0) if transpose else (0, 1)
-    carry = F(0)
-    for a in starts if transpose else reversed(starts):
-        block = list(rhs[a:a+3])
-        block[source] -= carry
-        out[a:a+3] = [sum(block)/2 - x for x in block]
-        carry = out[a+target]
-    return out
-
-
-def check_interiors():
-    """Verify positive solutions and distinct values in each lower bound."""
-    k = 6
-    n = 6*k
-    near = [F(1) + F(i, 100*k*n) for i in range(n)]
-    mat = [[int((i//3 == j//3 and i != j) or (i % 3 == 0 and j == i+4))
-            for j in range(n)] for i in range(n)]
-    w = inverse_blocks([F(1)]*n, transpose=True)
-    v = near[::-1]
-    total = sum(inverse_blocks(v, transpose=True)) / (sum(w)-1)
-    x = inverse_blocks([total-t for t in v], transpose=True)
-    assert min(x) > 0 and sum(x) == total
-    assert [sum((1-a)*p for a, p in zip(col, x))
-            for col in zip(*mat)] == v
-
-    sums = set()
-    for swaps in product((0, 1), repeat=k):
-        u = near.copy()
-        for j, swap in enumerate(swaps):
-            if swap:
-                a = 6*j
-                u[a], u[a+3] = u[a+3], u[a]
-        y = inverse_blocks(u)
-        assert min(y) > 0
-        assert [sum(a*p for a, p in zip(row, y)) for row in mat] == u
-        assert sum(y) == sum(p*q for p, q in zip(w, u))
-        sums.add(sum(y))
-    assert len(sums) == 2**k
-    print(f"Two narrow intervals: {len(sums)} different first shares on {n} rows.")
-
+def check_separated():
+    """Strictly separated targets chosen independently in each successive pair."""
     k = 4
     n = 2*k
     separated = [9**(i+1) for i in range(2*n)]
-    block, alone = set(), set()
+    block = set()
     for u in product(*zip(separated[::2], separated[1::2])):
         y = []
         for i in range(0, n, 2):
@@ -219,100 +176,45 @@ def check_interiors():
         # For the complementary transpose, swap entries in every pair.
         assert [sum(y[:i//2*2])+y[i ^ 1] for i in range(n)] == [u[i ^ 1] for i in range(n)]
         block.add(sum(y))
-        alone.add(sum(u))
-    assert min(sum(near[:n])/(n-1)-v for v in near[:n]) > 0
-    assert len(block) == len(alone) == 2**n
-    print(f"Separated intervals: {len(block)} different first shares on {n} rows in each case.")
+    assert len(block) == 2**n
+    print(f"Separated intervals: {len(block)} different first shares on {n} rows.")
 
 
-def order_two(x):
-    """Exponent of 2 in a nonzero rational (sign is immaterial)."""
-    x = F(x)
-    assert x
-    def lowbit(n):
-        return (n & -n).bit_length() - 1
-    return lowbit(x.numerator) - lowbit(x.denominator)
+def check_anchors():
+    """Several well-separated rows can share a single bin of column targets."""
+    r = 6
+    n = 2*r+1
+    phi = 0
+    tau = list(range(1, n, 2))
+    entries = list(range(2, n, 2))
+    # Write the column supports without reference to the solution.
+    columns = [{phi}]
+    for j in range(r):
+        prefix = set(tau[:j+1])
+        columns += [prefix | {phi}, prefix | {entries[j]}]
+    v = [F(10000-i) for i in range(n)]
+    xi = (v[tau[-1]] - sum(v[t]-v[a] for t, a in zip(tau, entries)))/r
+    x = [xi]
+    for prev, t, a in zip([phi] + tau, tau, entries):
+        x.extend((v[prev] - v[t], xi + v[t] - v[a]))
+    assert min(x) > 0
+    assert [sum(w for i, w in enumerate(x) if i not in col) for col in columns] == v
 
-
-def check_scales():
-    """A case where all three groups have coinciding orders before padding."""
-    groups = n = 3
-    jumps = [2**(2*n*(groups-1-g)) for g in range(groups)]
-
-    def lengths(z):
-        return [2*n + int((g+1)*z) - int(g*z) for g in range(groups)]
-
-    def orders(sizes):
-        return [order_two(jumps[g])-2*j-sum(sizes[g+1:])
-                for g in range(groups) for j in range(1, n+1)]
-
-    assert len(set(orders(lengths(0)))) == n
-    sizes = lengths(n)
-    powers = orders(sizes)
-    assert len(set(powers)) == groups*n
-    size = 3*sum(sizes)
-    # Explicitly construct the entire matrix, including every off-block entry.
-    matrix = [[0]*size for _ in range(size)]
-    rows, columns, weights = [], [], []
-    for g, length in enumerate(sizes):
-        start = len(rows)
-        m = 3*length
-        scale = 10**(12*(g+1))
-        # Each swapped pair has the same gap within this group.
-        rows.extend(F(scale + (100*(i//6) + i%3*2 + i//3%2)*jumps[g])
-                    for i in range(m))
-        columns.extend(F(scale + m-i) for i in range(m))
-        for i in range(m):
-            row = matrix[start+i]
-            row[:start] = [1]*start
-            for j in range(m):
-                row[start+j] = int((i//3 == j//3 and i != j) or (i%3 == 0 and j == i+4))
-        w = inverse_blocks([F(1)]*m, transpose=True)
-        assert order_two(sum(w)-1) == -length
-        weights.append(w)
-
-    def solve(u, transpose=False):
-        result = []
-        for w in weights:
-            start = len(result)
-            carry = sum(result)
-            rhs = [a-carry for a in u[start:start+len(w)]]
-            if transpose:
-                z = sum(inverse_blocks(rhs, True))/(sum(w)-1)
-                rhs = [z-a for a in rhs]
-            block = inverse_blocks(rhs, transpose)
-            assert min(block) > 0
-            result.extend(block)
-        return result
-
-    x = solve(columns, True)
-    assert [sum(y for y, b in zip(x, col) if not b) for col in zip(*matrix)] == columns
-    y = solve(rows)
-    changes = []
-    for g in range(groups):
-        for j in range(n):
-            trial = rows.copy()
-            i = 3*sum(sizes[:g]) + 6*j
-            trial[i], trial[i+3] = trial[i+3], trial[i]
-            y1 = solve(trial)
-            assert [sum(v for b, v in zip(row, y1) if b) for row in matrix] == trial
-            changes.append(sum(y1)-sum(y))
-    assert [order_two(delta) for delta in changes] == powers
-    totals = {sum(y)}
-    for change in changes:
-        totals |= {value+change for value in totals}
-    assert len(totals) == 2**(n*groups)
-    # Verify positivity and additivity again for every simultaneous choice.
-    for bits in product((False, True), repeat=groups*n):
-        trial = rows.copy()
-        for t, swap in enumerate(bits):
-            g, j = divmod(t, n)
-            i = 3*sum(sizes[:g]) + 6*j
-            if swap:
-                trial[i], trial[i+3] = trial[i+3], trial[i]
-        assert sum(solve(trial)) == sum(y) + sum(v for v, b in zip(changes, bits) if b)
-    print(f"Three scales on {size} rows: {n} orders before padding, "
-          f"{groups*n} after, {len(totals)} distinct interior laws.")
+    top = 10**(3*r+1)
+    sums = set()
+    for choices in product((0, 1), repeat=r):
+        u = [top]
+        for j, bit in enumerate(choices):
+            u.extend((10**(3*(r-j)), 10**(3*(r-j)-1-bit)))
+        y = [top-u[1]+sum(u[2::2])]
+        for t, a in zip(tau, entries):
+            y.extend((u[t] - (u[t+2] if t+2 < n else 0) - u[a], u[a]))
+        assert min(y) > 0
+        assert [sum(w for col, w in zip(columns, y) if i in col) for i in range(n)] == u
+        assert sum(y) == top+sum(u[2::2])
+        sums.add(sum(y))
+    assert len(sums) == 2**r
+    print(f"One narrow interval: {len(sums)} different first shares on {n} rows.")
 
 
 if __name__ == "__main__":
@@ -320,5 +222,5 @@ if __name__ == "__main__":
     check_boundary()
     check_menus(2)
     check_menus(3)
-    check_interiors()
-    check_scales()
+    check_separated()
+    check_anchors()

@@ -132,14 +132,22 @@ menus of at least n₂ and n₃ actions at the first nontrivial round.
 Those menu bounds can be attained. The two smaller edges force at
 least (2n₂−3)(2n₃−3) interior laws. When all three counts equal m,
 the least possible number of interior laws lies between
-$2^{\Omega(\sqrt{m/\log m})}$ and $(m+1)(1+\sqrt{8})^{2m}$.
-Every selection of row and column laws on a forced subtable matters.
-The lower bound combines choices on different scales. Each swap
-changes an equilibrium payoff. We vary the lengths of the blocks
-to give many changes distinct powers of two after a rational linear
-map. In a signed sum of changes with distinct exponents, the lowest
-power cannot cancel. The [example](checks/rounds/boundary.py) gives
-512 different interior laws from nine independent swaps.
+$2^{\Omega(m/(\log m)^2)}$ and $(m+1)(1+\sqrt{8})^{2m}$.
+If every prescribed positive share is bounded below by a fixed
+constant, the lower bound improves to $2^{\Omega(m)}$.
+
+Why so many? The table has rows and columns where either of
+two outcomes can be selected independently. The proof chooses
+a pattern of selections so that exchanging two row targets changes
+the reciprocal payoff by their gap times a power of two and
+a common factor. It uses means to keep the equilibrium mixtures
+positive and differences to transmit the effect of an exchange.
+A single entry links two such matrices. Moving the links gives
+many changes distinct exponents of two after a rational linear
+map. In a signed sum of changes with distinct exponents, the
+lowest power cannot cancel. The [example](checks/rounds/scales.py)
+checks the matrix identities and gives 4,096 different sums from
+twelve exchanges.
 
 For lists on the boundary the binary case has an exact test. With
 no vertices the list must omit at least one edge midpoint, and
