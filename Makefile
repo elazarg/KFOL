@@ -23,7 +23,7 @@ check-examples:
 	@set -e; for script in checks/algebra/guarded_basis.py checks/algebra/guarded_width.py \
 		checks/algebra/two_players.py checks/rounds/observations.py checks/rounds/missing_point.py \
 		checks/rounds/finite_laws.py checks/rounds/offers.py checks/rounds/boundary.py \
-		checks/rounds/scales.py checks/rounds/algebraic.py \
+		checks/rounds/scales.py checks/rounds/algebraic.py checks/rounds/curves.py \
 		checks/rounds/hexagons.py checks/rounds/four_digits.py \
 		checks/rounds/lottery_size.py checks/rounds/comparison.py \
 		checks/rounds/predicates.py checks/rounds/realization.py \

@@ -22,7 +22,7 @@ place to read a result.
 | Manuscript | Question | Main result |
 | --- | --- | --- |
 | `observation.tex` | What can one player observe? | Inclusion, tests of relations on several distributions, realization by one round and the cost of doing so |
-| `algebraic.tex` | What can two movers at a time produce? | Complete ranges for one player's winning probability, sets on an edge, algebraic pairs and triples, and exact comparisons of sums |
+| `algebraic.tex` | What can two movers at a time produce? | Complete ranges for one share, simultaneous realization when two players always win with positive probability, and a curve requiring three actions on both sides |
 | `lists.tex` | Which finite sets can pairs realize? | Sharp menu bounds, minimal lists for three fair draws, boundary lists and growth of the number of forced interior laws |
 | `measurement.tex` | What does it cost to learn the set? | Tree size, sharp three-player precision, and the tradeoff between noise and repeated uses |
 | `bit.tex` | What changes with a second informed player? | A comparison for finite private states and a separating test uniform over priors |
@@ -141,6 +141,42 @@ degree of an extremal probability can be exponential in tree size.
 The [exact examples](checks/rounds/algebraic.py) check the changes
 of coordinates, the next selection step and the sum comparison.
 
+### When can two winning probabilities trace a curve?
+
+Suppose two particular players have positive shares everywhere
+on a compact set of distributions that is semialgebraic over the
+rationals. Then **a rational point is necessary and sufficient**
+for the set to be realized by a pair game. Only one round needs
+more than two actions, and it can be the first. The other players
+can have zero chances at some points or even throughout.
+
+In that round the two movers announce numbers by mixing. We
+check products using independence. Each equation has a block
+of rows and a column. A transfer between the players in a cell
+appears in the balance for both its row and its column. Subtract
+the two totals and the adjustable entries cancel, leaving
+[one bilinear equation](KFOL/Rounds/Geometry/Transfer.lean).
+This makes it possible to enforce many equations at once.
+
+There is a sharp difference between two and three actions.
+For three players, allow one mover any number of actions but
+give the other only two, changing the movers as often as desired.
+Every infinite set of laws then contains an arc parametrized by
+rational functions, even after restricting to an open
+semialgebraic region. A single round with three actions each
+can instead give exactly a short arc of the smooth cubic
+$w^2(x+2)=x(2x+1)$ in affine coordinates. The arc has a rational
+endpoint and [no rational parametrization](KFOL/Rounds/Geometry/Cubic.lean).
+
+Binary choices produce two regions on opposite sides of the arc.
+A [three-by-three table](KFOL/Rounds/Geometry/Ternary.lean)
+forces equality on their common boundary by comparing two points
+coordinate by coordinate. The [exact checks](checks/rounds/curves.py)
+include mixed strategies with unused actions tied for best.
+Every finite algebraic sample from the arc containing the rational
+endpoint can be the whole set of laws of a binary game. So the
+restriction can be invisible in every such finite sample.
+
 ### Which finite lists can pairs produce?
 
 When two players are paid throughout, they can both be given an
@@ -223,15 +259,16 @@ time recovers enough shares to leave only linear constraints.
 
 | Explicit game trees | Possible victory | Implication and equivalence |
 | --- | --- | --- |
-| Arbitrary menus, fixed K ≥ 3 | ∃ℝ-complete | Equivalent to inclusion and equality of quadratic cube projections onto K−1 coordinates |
+| Arbitrary menus, even with only two movers per round, fixed K ≥ 3 | ∃ℝ-complete | Equivalent to inclusion and equality of quadratic cube projections onto K−1 coordinates |
 | Binary pairs, fixed K ≥ 3 | NP-hard | Π₂ᴾ-hard |
 | Variable K, even binary pairs | ∃ℝ-complete | Π₂ℝ-complete |
 
 The fixed-dimensional projection problems are in Π₂ℝ and are each
-Π₂ᴾ-hard, ∃ℝ-hard and co-∃ℝ-hard. In the reduction to games with
-arbitrary menus, a third player can challenge a false equation. The
-law produced by a challenge is common to both games, so the comparison
-still works for an empty projection. Even with binary pairs and three
+Π₂ᴾ-hard, ∃ℝ-hard and co-∃ℝ-hard. One reduction uses a single
+round where a third player can challenge a false equation. A second
+uses only two movers at a time and only the first round needs large
+menus. Both include a common alternative so that the comparison works
+for empty projections. Even with binary pairs and three
 players, comparing a sum of real algebraic numbers in the unit
 interval with a rational threshold reduces to each decision problem
 and to uniqueness of the law. Give each number by a dense squarefree
@@ -352,6 +389,7 @@ to them. In particular the following distinctions matter.
 | Tests | Full abstraction, one-pair separation, rational membership and projected predicates | Sharp numbers of active players for arbitrary relations |
 | Comparison | Quadratic feasibility, projection inclusion and equality via actual deterministic rounds | Complexity bounds, binary reductions, arbitrary compact sets and flattening |
 | Realization by pairs | Filtering, rational witnesses, the whole edge and rational lists paying one player throughout | Algebraic extrema, ranges and insertion, sum comparisons, finite list criteria and menu bounds |
+| Curves | Reversible steps and shears, transfer equations, the three-by-three table and the cubic obstruction | Realization with two positive shares, the rational arc theorem and the full cubic construction |
 | Measurement | Finite precision and lottery bounds | Sharp asymptotic costs and noisy coding |
 | Private information | The disclosed recursion without a persistent state | Likelihood data, separation and partial signals |
 
@@ -369,10 +407,11 @@ The order here reflects which answers would most change the picture.
    A solution transfers directly to three-player comparison. Binary
    input games present a second problem even for possible victory.
 2. **Two players moving together.** Characterize which compact sets
-   occur when every round has at most two active players. The range
-   of a single probability is settled. Which pairs of coordinates
-   can vary together? For finite rational lists, the outstanding
-   vertex case concerns two particular incident edges.
+   occur when every round has at most two active players. Two players
+   paid throughout suffice for a full classification. What can
+   happen as different shares reach zero? Which curves beyond the
+   cubic can be produced using only three actions? For rational
+   lists the outstanding vertex case concerns two incident edges.
 3. **Information without a fully informed pair.** Determine the
    comparison when players see incomparable partitions and no two
    can identify the state. Begin with two crossing partitions and

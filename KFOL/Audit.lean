@@ -649,6 +649,10 @@ import all KFOL.Rounds.Filtering.Vertices
 import all KFOL.Rounds.Filtering.WholeEdge
 import all KFOL.Rounds.Filtering.Witness
 import all KFOL.Rounds.FullAbstraction
+import all KFOL.Rounds.Geometry.Cubic
+import all KFOL.Rounds.Geometry.Shear
+import all KFOL.Rounds.Geometry.Ternary
+import all KFOL.Rounds.Geometry.Transfer
 import all KFOL.Rounds.InformationFibers
 import all KFOL.Rounds.Observation
 import all KFOL.Rounds.Observed

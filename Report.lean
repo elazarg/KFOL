@@ -13,6 +13,10 @@ public import KFOL.Rounds.Filtering.TwoLaws
 public import KFOL.Rounds.Filtering.RationalVertex
 public import KFOL.Rounds.Filtering.WholeEdge
 public import KFOL.Rounds.Filtering.FiniteLists
+public import KFOL.Rounds.Geometry.Shear
+public import KFOL.Rounds.Geometry.Transfer
+public import KFOL.Rounds.Geometry.Ternary
+public import KFOL.Rounds.Geometry.Cubic
 public import KFOL.Rounds.Predicates.Converse
 public import KFOL.Rounds.Size.Reconstruction
 public import KFOL.Rounds.Size.Vertex
@@ -1809,6 +1813,86 @@ theorem quadratic_projection_equivalence (order : ExplicitOrder R) (o : R) :
        o ∈ possibleWinners ((C.fill (D.extend (Function.Embedding.inr (α := V))).game).sequentialValues order))) ↔
         P.presented = D.presented :=
   P.padded_equivalence D order o
+
+end
+
+/-! ## Changes of coordinates, transfers and a cubic curve -/
+
+section
+open Rounds.Geometry Rounds.Geometry.Shear
+
+/-- Indifference applies two fractional linear maps separately. -/
+theorem disclosed_reversible_step {a b : Step} {x y u v : ℝ} (ha : a.Up x) (hb : b.Down y) :
+    Attains a b x y u v ↔ u = a.F x ∧ v = b.F y :=
+  Shear.step ha hb
+
+/-- Changing partners restores the first share and modifies the second. -/
+theorem disclosed_six_steps (f s t b c d : Step) (x y : ℝ)
+    (hf : f.Up x) (hs : s.Down (f.F x)) (ht : t.Down (f.F x))
+    (hb : b.Down y) (hc : c.Down (1 - s.F (f.F x) - y))
+    (hd : d.Down (y + s.F (f.F x) - t.F (f.F x))) :
+    run f s t b c d (x,y) = (x,y + s.F (f.F x) - t.F (f.F x)) :=
+  Shear.restore_six f s t b c d x y hf hs ht hb hc hd
+
+/-- The increment has one prescribed pole. -/
+theorem disclosed_shear_pole (b h x p s : ℝ) (scale : h ≠ 0) (dom : x ≠ b)
+    (off : b ≠ p) (reg : x ≠ p) :
+    let Δ := 3*h^2/(b-p)
+    let z := (start b h).F x
+    (finish b h Δ s).F z - (finish b h Δ 0).F z =
+      s*(1-(b-p)/(3*h) + (b-p)^2/(3*h)/(x-p)) :=
+  Shear.pole b h x p s scale dom off reg
+
+end
+
+section
+open Rounds.Geometry Rounds.Geometry.Transfer
+
+/-- Guard inequalities force agreement on one box and one distinguished probability. -/
+theorem disclosed_transfer_guards {α β x y h μ L δ : ℝ}
+    (a : 0 < α) (a' : α ≤ 1) (b : 0 < β) (b' : β ≤ 1)
+    (rate : 0 < μ) (minL : μ ≤ L) (maxL : L ≤ 3*μ) (bonus : 0 < δ)
+    (left : μ*(y-1/2) + (1-β)/β*δ ≤ h)
+    (right : h ≤ μ*(x-1/2) - (1-α)/α*δ)
+    (row : -L*y ≤ h) (col : h ≤ -L*x) :
+    α = 1 ∧ β = 1 ∧ x = y ∧ h = μ*(x-1/2) ∧ h = -L*x ∧ 1/8 ≤ x ∧ x ≤ 1/4 :=
+  Transfer.guards a a' b b' rate minL maxL bonus left right row col
+
+variable {I J : Type*} [Fintype I] [Fintype J]
+
+/-- The row block and its balancing column test one bilinear equation. -/
+theorem disclosed_block_balance (x : I → ℝ) (y : J → ℝ) (T : I → J → ℝ)
+    {d : ℝ} (h : ℝ) (mass : ∑ i, x i = d) (pos : 0 < d) :
+    (∃ w, Balances x y T d h w) ↔ form x y T = 0 :=
+  Transfer.balance_iff x y T h mass pos
+
+/-- One remaining row offsets the column imbalances. -/
+theorem disclosed_remaining_row {B : Type*} [Fintype B] (x : B → I → ℝ) (y : J → ℝ)
+    (T : B → I → J → ℝ) {r : ℝ} (h : ℝ) (mass : ∑ j, y j = r) (pos : 0 < r)
+    (zero : ∀ b, form (x b) y (T b) = 0) :
+    ∃ w : J → ℝ, (∀ j, (∑ b, ∑ i, x b i * T b i j) + r*w j = h) ∧
+                  (∑ j, y j * w j) = h :=
+  Transfer.remaining_row x y T h mass pos zero
+
+end
+
+section
+open Rounds.Geometry Rounds.Geometry.Ternary Polynomial
+variable {a b s t u v : ℝ}
+
+/-- Under the ordering hypothesis the filtered three-by-three table requires equality. -/
+theorem disclosed_ternary_test (ha : 3 < a) (hb : 3 < b) (hs : 3 < s) (ht : 3 < t)
+    (order : a ≤ s → b ≤ t → a = s ∧ b = t) (cap : u+v ≤ 4) :
+    Attains a b s t u v ↔ a = s ∧ b = t ∧ u = H a ∧ v = H b :=
+  Ternary.test ha hb hs ht order cap
+
+variable {p q m n : ℝ[X]}
+
+/-- A rational parametrization of the cubic has constant first coordinate. -/
+theorem disclosed_cubic_obstruction (cop : IsCoprime p q) (reduced : IsCoprime m n)
+    (den : n ≠ 0) (curve : m^2 * (q * (p+2*q)) = n^2 * (p * (2*p+q))) :
+    p.natDegree = 0 ∧ q.natDegree = 0 :=
+  Cubic.obstruction cop reduced den curve
 
 end
 
